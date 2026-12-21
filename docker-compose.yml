@@ -1,0 +1,32 @@
+services:
+  camvault:
+    build: .
+    image: camvault:latest
+    container_name: camvault
+    restart: unless-stopped
+    stop_grace_period: 30s
+    ports:
+      - "9002:8000"
+    deploy:
+      resources:
+        limits:
+          cpus: "3.0"
+          memory: 2G
+        reservations:
+          memory: 256M
+    environment:
+      TZ: ${TZ:-America/Sao_Paulo}
+      APP_PASSWORD: ${APP_PASSWORD:-camvault123}
+      POLL_INTERVAL_SECONDS: ${POLL_INTERVAL_SECONDS:-30}
+      MAX_CONCURRENT_RECORDINGS: ${MAX_CONCURRENT_RECORDINGS:-0}
+      MIN_FREE_DISK_PERCENT: ${MIN_FREE_DISK_PERCENT:-5.0}
+      DATA_DIR: /data
+      DOWNLOADS_DIR: /downloads
+    volumes:
+      - ./data:/data
+      - ./downloads:/downloads
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
