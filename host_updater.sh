@@ -23,7 +23,7 @@ write_status() {
   local msg="$2"
   local commit="${3:-}"
   python3 - "$STATUS_FILE" "$state" "$msg" "$commit" <<'PY'
-import json, sys, datetime
+import json, os, sys, datetime
 path, state, msg, commit = sys.argv[1:5]
 data = {
     "state": state,
@@ -31,8 +31,11 @@ data = {
     "commit": commit,
     "updated_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
 }
-with open(path, "w", encoding="utf-8") as f:
+tmp = f"{path}.tmp.{os.getpid()}"
+with open(tmp, "w", encoding="utf-8") as f:
     json.dump(data, f, ensure_ascii=False, indent=2)
+os.chmod(tmp, 0o666)
+os.replace(tmp, path)
 PY
 }
 
@@ -103,7 +106,9 @@ if [ -f "${COMPOSE_BAK}" ]; then
   rm -f "${COMPOSE_BAK}"
 fi
 
-printf '%s\n' "${NEW_COMMIT}" > "${COMMIT_FILE}"
+printf '%s\n' "${NEW_COMMIT}" > "${COMMIT_FILE}.tmp.$$"
+chmod 666 "${COMMIT_FILE}.tmp.$$"
+mv -f "${COMMIT_FILE}.tmp.$$" "${COMMIT_FILE}"
 write_status "rebuilding" "Reconstruindo container Docker (${NEW_COMMIT:0:7})..." "${NEW_COMMIT}"
 
 if ! docker compose up -d --build >/tmp/camvault_build_err.$$ 2>&1; then
