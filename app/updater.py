@@ -2,6 +2,7 @@ import asyncio
 import json
 import os
 import re
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
@@ -113,6 +114,52 @@ def _write_json(path: Path, data: dict) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def _fetch_latest_via_atom(repo: str, branch: str) -> tuple[str, str, str, str]:
+    url = f"https://github.com/{repo}/commits/{branch}.atom"
+    r = requests.get(url, headers={"User-Agent": "CamVault-Updater"}, timeout=12)
+    if r.status_code == 404:
+        raise RuntimeError("Repositório ou branch não encontrado (se for privado, informe um Token GitHub).")
+    if r.status_code != 200:
+        raise RuntimeError(f"GitHub feed retornou HTTP {r.status_code}.")
+    root = ET.fromstring(r.text)
+    ns = {"a": "http://www.w3.org/2005/Atom"}
+    entry = root.find("a:entry", ns)
+    if entry is None:
+        raise RuntimeError("Nenhum commit encontrado nessa branch.")
+    entry_id = (entry.findtext("a:id", "", ns) or "").strip()
+    m = re.search(r"([0-9a-f]{40})$", entry_id, re.IGNORECASE)
+    remote_sha = m.group(1) if m else entry_id.rsplit("/", 1)[-1]
+    message = (entry.findtext("a:title", "", ns) or "").strip().splitlines()[0].strip()[:160]
+    commit_date = (entry.findtext("a:updated", "", ns) or "").strip()
+    link_el = entry.find("a:link", ns)
+    html_url = (link_el.attrib.get("href") if link_el is not None else "") or f"https://github.com/{repo}/commit/{remote_sha}"
+    return remote_sha, message, commit_date, html_url
+
+
+def _fetch_latest_via_api(repo: str, branch: str, token: str) -> tuple[str, str, str, str]:
+    url = f"https://api.github.com/repos/{repo}/commits/{branch}"
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "CamVault-Updater",
+    }
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    r = requests.get(url, headers=headers, timeout=12)
+    if r.status_code == 401:
+        raise RuntimeError("Token GitHub inválido ou expirado (HTTP 401).")
+    if r.status_code == 404:
+        raise RuntimeError("Repositório ou branch não encontrado (se for privado, informe um Token GitHub).")
+    if r.status_code != 200:
+        raise RuntimeError(f"GitHub API retornou HTTP {r.status_code}.")
+    data = r.json()
+    remote_sha = str(data.get("sha") or "").strip()
+    commit_info = data.get("commit") or {}
+    message = str(commit_info.get("message") or "").splitlines()[0].strip()[:160]
+    commit_date = str((commit_info.get("committer") or {}).get("date") or "")
+    html_url = str(data.get("html_url") or f"https://github.com/{repo}")
+    return remote_sha, message, commit_date, html_url
+
+
 def _check_github_sync() -> dict:
     cfg = get_update_config(include_token=True)
     repo = cfg["repo"]
@@ -131,29 +178,12 @@ def _check_github_sync() -> dict:
         _write_json(CHECK_CACHE_PATH, result)
         return result
 
-    url = f"https://api.github.com/repos/{repo}/commits/{branch}"
-    headers = {
-        "Accept": "application/vnd.github+json",
-        "User-Agent": "CamVault-Updater",
-    }
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-
     try:
-        r = requests.get(url, headers=headers, timeout=12)
-        if r.status_code == 401:
-            raise RuntimeError("Token GitHub inválido ou expirado (HTTP 401).")
-        if r.status_code == 404:
-            raise RuntimeError("Repositório ou branch não encontrado (se for privado, informe um Token GitHub).")
-        if r.status_code != 200:
-            raise RuntimeError(f"GitHub API retornou HTTP {r.status_code}.")
-
-        data = r.json()
-        remote_sha = str(data.get("sha") or "").strip()
-        commit_info = data.get("commit") or {}
-        message = str(commit_info.get("message") or "").splitlines()[0].strip()[:160]
-        commit_date = str((commit_info.get("committer") or {}).get("date") or "")
-        html_url = str(data.get("html_url") or f"https://github.com/{repo}")
+        if token:
+            remote_sha, message, commit_date, html_url = _fetch_latest_via_api(repo, branch, token)
+        else:
+            # Public repos use Atom feed to avoid shared-IP (CGNAT) GitHub REST API 60 req/h limit
+            remote_sha, message, commit_date, html_url = _fetch_latest_via_atom(repo, branch)
 
         prev = _read_json(CHECK_CACHE_PATH)
         update_available = bool(remote_sha and remote_sha != installed)
