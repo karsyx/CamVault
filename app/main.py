@@ -98,14 +98,14 @@ def _is_authenticated(request: Request) -> bool:
 
 def require_auth(request: Request) -> None:
     if not _is_authenticated(request):
-        raise HTTPException(status_code=401, detail="Não autenticado.")
+        raise HTTPException(status_code=401, detail="Not authenticated.")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global cffi_session
     init_db()
-    add_log("INFO", "CamVault iniciado.")
+    add_log("INFO", "CamVault started.")
     cffi_session = CffiAsyncSession(impersonate="chrome", timeout=20)
     manager.start()
     update_scheduler.start()
@@ -188,18 +188,18 @@ class RecordingUpdate(BaseModel):
 def _parse_time_to_seconds(raw: str) -> float:
     text = raw.strip()
     if not text:
-        raise ValueError("Tempo vazio.")
+        raise ValueError("Empty time value.")
     if re.match(r"^\d+(\.\d+)?$", text):
         return float(text)
     parts = text.split(":")
     if len(parts) not in (2, 3):
-        raise ValueError("Use o formato HH:MM:SS, MM:SS ou segundos.")
+        raise ValueError("Use HH:MM:SS, MM:SS, or seconds.")
     try:
         nums = [float(p) for p in parts]
     except ValueError:
-        raise ValueError("Formato de tempo inválido.")
+        raise ValueError("Invalid time format.")
     if any(n < 0 for n in nums):
-        raise ValueError("Tempo não pode ser negativo.")
+        raise ValueError("Time cannot be negative.")
     if len(nums) == 2:
         return nums[0] * 60 + nums[1]
     return nums[0] * 3600 + nums[1] * 60 + nums[2]
@@ -234,7 +234,7 @@ async def internal_hls_proxy(url: str, request: Request):
         now = time.monotonic()
         if now - _last_proxy_err_log.get(r.status_code, 0) > 30:
             _last_proxy_err_log[r.status_code] = now
-            add_log("WARN", f"Proxy HLS recebeu HTTP {r.status_code} de {url[:120]}")
+            add_log("WARN", f"HLS proxy received HTTP {r.status_code} from {url[:120]}")
         return Response(content=r.content, status_code=r.status_code)
 
     ctype = r.headers.get("content-type", "application/octet-stream")
@@ -259,7 +259,7 @@ def auth_status(request: Request):
 def login(payload: LoginPayload, response: Response):
     pwd = _get_active_password()
     if pwd and not hmac.compare_digest(payload.password, pwd):
-        raise HTTPException(status_code=401, detail="Senha incorreta.")
+        raise HTTPException(status_code=401, detail="Incorrect password.")
     response.set_cookie(
         key=SESSION_COOKIE,
         value=_sign_token(pwd),
@@ -335,7 +335,7 @@ def apply_update():
     if len(manager.active_jobs) > 0:
         raise HTTPException(
             status_code=409,
-            detail="Há gravação(ões) em andamento. Ative 'Pausar tudo' no topo antes de atualizar.",
+            detail="Active recording(s) in progress. Enable 'Pause all' at the top before updating.",
         )
     try:
         res = trigger_host_update()
@@ -358,9 +358,9 @@ async def set_recordings_paused(payload: PausePayload):
         for cid in list(manager.active_jobs.keys()):
             await manager.stop_channel(cid, manual=False)
             stopped += 1
-        add_log("WARN", f"Modo pausa ativado — {stopped} gravação(ões) interrompida(s).")
+        add_log("WARN", f"Pause mode enabled — {stopped} recording(s) stopped.")
     else:
-        add_log("INFO", "Modo pausa desativado — gravações liberadas.")
+        add_log("INFO", "Pause mode disabled — recordings resumed.")
     return {"ok": True, "paused": paused, "stopped": stopped}
 
 
@@ -373,7 +373,7 @@ def save_disk_limit(payload: DiskLimitPayload):
             "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
             (str(val),),
         )
-    add_log("INFO", f"Limite mínimo de disco livre alterado para {val:.1f} GB.")
+    add_log("INFO", f"Minimum free disk limit updated to {val:.1f} GB.")
     return {"ok": True, "min_free_gb": val}
 
 
@@ -442,7 +442,7 @@ def import_channels(payload: ChannelImportPayload):
                     (uname, fav, max_h),
                 )
                 added += 1
-    add_log("INFO", f"Importação de canais: {added} adicionado(s), {updated} atualizado(s), {skipped} ignorado(s).")
+    add_log("INFO", f"Channel import: {added} added, {updated} updated, {skipped} skipped.")
     return {"ok": True, "added": added, "updated": updated, "skipped": skipped}
 
 
@@ -489,7 +489,7 @@ async def add_channel(payload: ChannelCreate):
                 channel_id = existing["id"]
                 max_h = existing["max_height"]
             else:
-                raise HTTPException(status_code=409, detail="Canal já cadastrado.")
+                raise HTTPException(status_code=409, detail="Channel already exists.")
         else:
             cur = conn.execute(
                 "INSERT INTO channels (username, enabled, favorite, max_height) VALUES (?, 1, ?, ?)",
@@ -511,7 +511,7 @@ async def update_channel(channel_id: int, payload: ChannelUpdate):
     with get_conn() as conn:
         row = conn.execute("SELECT * FROM channels WHERE id=?", (channel_id,)).fetchone()
         if not row:
-            raise HTTPException(status_code=404, detail="Canal não encontrado.")
+            raise HTTPException(status_code=404, detail="Channel not found.")
         favorite = (1 if payload.favorite else 0) if payload.favorite is not None else row["favorite"]
         max_height = max(0, int(payload.max_height)) if payload.max_height is not None else row["max_height"]
         conn.execute(
@@ -532,18 +532,18 @@ async def record_channel(channel_id: int):
     if is_recordings_paused():
         raise HTTPException(
             status_code=409,
-            detail="Gravações pausadas. Desative o botão de pausa no topo para gravar.",
+            detail="Recordings are paused. Disable the pause toggle at the top to record.",
         )
     low_disk, disk, min_gb = is_low_disk()
     if low_disk:
         raise HTTPException(
             status_code=507,
-            detail=f"Proteção de disco ativa: {disk['free_gb']:.2f} GB livre (mínimo configurado: {min_gb:.1f} GB).",
+            detail=f"Disk protection active: {disk['free_gb']:.2f} GB free (minimum configured: {min_gb:.1f} GB).",
         )
     with get_conn() as conn:
         row = conn.execute("SELECT * FROM channels WHERE id=?", (channel_id,)).fetchone()
         if not row:
-            raise HTTPException(status_code=404, detail="Canal não encontrado.")
+            raise HTTPException(status_code=404, detail="Channel not found.")
     manager.manual_stopped.discard(channel_id)
     status = await manager.check_and_maybe_record(
         channel_id, row["username"], row["max_height"], start_recording=True
@@ -556,7 +556,7 @@ async def check_channel(channel_id: int):
     with get_conn() as conn:
         row = conn.execute("SELECT * FROM channels WHERE id=?", (channel_id,)).fetchone()
         if not row:
-            raise HTTPException(status_code=404, detail="Canal não encontrado.")
+            raise HTTPException(status_code=404, detail="Channel not found.")
     should_record = bool(row["favorite"]) and (channel_id not in manager.manual_stopped)
     status = await manager.check_and_maybe_record(
         channel_id, row["username"], row["max_height"], start_recording=should_record
@@ -576,7 +576,7 @@ async def delete_channel(channel_id: int):
     with get_conn() as conn:
         row = conn.execute("SELECT id FROM channels WHERE id=?", (channel_id,)).fetchone()
         if not row:
-            raise HTTPException(status_code=404, detail="Canal não encontrado.")
+            raise HTTPException(status_code=404, detail="Channel not found.")
         conn.execute("DELETE FROM channels WHERE id=?", (channel_id,))
     return {"ok": True}
 
@@ -598,10 +598,10 @@ def stream_recording(recording_id: int, request: Request):
     with get_conn() as conn:
         row = conn.execute("SELECT * FROM recordings WHERE id=?", (recording_id,)).fetchone()
     if not row:
-        raise HTTPException(status_code=404, detail="Gravação não encontrada.")
+        raise HTTPException(status_code=404, detail="Recording not found.")
     path = Path(row["filepath"])
     if not path.exists():
-        raise HTTPException(status_code=404, detail="Arquivo não encontrado no disco.")
+        raise HTTPException(status_code=404, detail="File not found on disk.")
 
     file_size = path.stat().st_size
     range_header = request.headers.get("range")
@@ -644,10 +644,10 @@ def download_recording(recording_id: int):
     with get_conn() as conn:
         row = conn.execute("SELECT * FROM recordings WHERE id=?", (recording_id,)).fetchone()
     if not row:
-        raise HTTPException(status_code=404, detail="Gravação não encontrada.")
+        raise HTTPException(status_code=404, detail="Recording not found.")
     path = Path(row["filepath"])
     if not path.exists():
-        raise HTTPException(status_code=404, detail="Arquivo não encontrado no disco.")
+        raise HTTPException(status_code=404, detail="File not found on disk.")
     dl_name = row["filename"]
     disp = (row["display_name"] or "").strip()
     if disp:
@@ -663,21 +663,21 @@ _missing_thumbs: set[int] = set()
 @app.get("/api/recordings/{recording_id}/thumb", dependencies=[Depends(require_auth)])
 async def recording_thumb(recording_id: int):
     if recording_id in _missing_thumbs:
-        raise HTTPException(status_code=404, detail="Thumbnail indisponível.")
+        raise HTTPException(status_code=404, detail="Thumbnail unavailable.")
     thumb = THUMBS_DIR / f"{recording_id}.jpg"
     if thumb.exists() and thumb.stat().st_size > 200:
         return FileResponse(thumb, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=3600"})
     with get_conn() as conn:
         row = conn.execute("SELECT filepath, duration_seconds, status FROM recordings WHERE id=?", (recording_id,)).fetchone()
     if not row or row["status"] != "ready":
-        raise HTTPException(status_code=404, detail="Thumbnail indisponível.")
+        raise HTTPException(status_code=404, detail="Thumbnail unavailable.")
     src = Path(row["filepath"])
     if not src.exists():
-        raise HTTPException(status_code=404, detail="Arquivo não encontrado.")
+        raise HTTPException(status_code=404, detail="File not found.")
     generated = await generate_video_thumb(src, recording_id, float(row["duration_seconds"] or 0))
     if not generated:
         _missing_thumbs.add(recording_id)
-        raise HTTPException(status_code=404, detail="Não foi possível gerar thumbnail.")
+        raise HTTPException(status_code=404, detail="Failed to generate thumbnail.")
     return FileResponse(generated, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=3600"})
 
 
@@ -686,7 +686,7 @@ def update_recording(recording_id: int, payload: RecordingUpdate):
     with get_conn() as conn:
         row = conn.execute("SELECT * FROM recordings WHERE id=?", (recording_id,)).fetchone()
         if not row:
-            raise HTTPException(status_code=404, detail="Gravação não encontrada.")
+            raise HTTPException(status_code=404, detail="Recording not found.")
         disp = payload.display_name.strip()[:120] if payload.display_name is not None else (row["display_name"] or "")
         fav = (1 if payload.favorite else 0) if payload.favorite is not None else int(row["favorite"] or 0)
         conn.execute(
@@ -702,11 +702,11 @@ def delete_recording(recording_id: int):
     with get_conn() as conn:
         row = conn.execute("SELECT * FROM recordings WHERE id=?", (recording_id,)).fetchone()
         if not row:
-            raise HTTPException(status_code=404, detail="Gravação não encontrada.")
+            raise HTTPException(status_code=404, detail="Recording not found.")
         if row["status"] == "recording":
-            raise HTTPException(status_code=409, detail="Pare a gravação antes de excluir.")
+            raise HTTPException(status_code=409, detail="Stop the recording before deleting.")
         if row["favorite"]:
-            raise HTTPException(status_code=409, detail="Vídeo protegido (★). Remova dos favoritos antes de excluir.")
+            raise HTTPException(status_code=409, detail="Protected video (★). Unfavorite it before deleting.")
         path = Path(row["filepath"])
         if path.exists():
             path.unlink()
@@ -725,13 +725,13 @@ async def trim_recording(recording_id: int, payload: TrimPayload):
     with get_conn() as conn:
         row = conn.execute("SELECT * FROM recordings WHERE id=?", (recording_id,)).fetchone()
     if not row:
-        raise HTTPException(status_code=404, detail="Gravação não encontrada.")
+        raise HTTPException(status_code=404, detail="Recording not found.")
     if row["status"] != "ready":
-        raise HTTPException(status_code=409, detail="Aguarde o vídeo finalizar antes de cortar.")
+        raise HTTPException(status_code=409, detail="Wait for the recording to finish before trimming.")
 
     src = Path(row["filepath"])
     if not src.exists():
-        raise HTTPException(status_code=404, detail="Arquivo original não encontrado no disco.")
+        raise HTTPException(status_code=404, detail="Source file not found on disk.")
 
     try:
         start_s = _parse_time_to_seconds(payload.start_time)
@@ -740,16 +740,16 @@ async def trim_recording(recording_id: int, payload: TrimPayload):
         raise HTTPException(status_code=400, detail=str(exc))
 
     if end_s <= start_s:
-        raise HTTPException(status_code=400, detail="O tempo final deve ser maior que o tempo inicial.")
+        raise HTTPException(status_code=400, detail="End time must be greater than start time.")
     clip_dur = end_s - start_s
 
     base_stem = src.stem
     tag = f"{_fmt_tag(start_s)}-{_fmt_tag(end_s)}"
-    out_name = f"{base_stem}_corte_{tag}.mp4"
+    out_name = f"{base_stem}_clip_{tag}.mp4"
     out_path = src.parent / out_name
     counter = 2
     while out_path.exists():
-        out_name = f"{base_stem}_corte_{tag}_{counter}.mp4"
+        out_name = f"{base_stem}_clip_{tag}_{counter}.mp4"
         out_path = src.parent / out_name
         counter += 1
 
@@ -781,7 +781,7 @@ async def trim_recording(recording_id: int, payload: TrimPayload):
                 out_path.unlink()
             except OSError:
                 pass
-        detail = err.decode("utf-8", errors="ignore").strip()[:220] or "Falha ao cortar vídeo."
+        detail = err.decode("utf-8", errors="ignore").strip()[:220] or "Failed to trim video."
         raise HTTPException(status_code=500, detail=detail)
 
     # Probe exact clip duration
@@ -851,10 +851,10 @@ def bulk_delete_recordings(payload: BulkDeletePayload):
 def change_password(payload: PasswordChangePayload, response: Response):
     current = _get_active_password()
     if current and not hmac.compare_digest(payload.current_password, current):
-        raise HTTPException(status_code=400, detail="Senha atual incorreta.")
+        raise HTTPException(status_code=400, detail="Current password is incorrect.")
     new_pwd = payload.new_password.strip()
     if len(new_pwd) < 4:
-        raise HTTPException(status_code=400, detail="A nova senha deve ter pelo menos 4 caracteres.")
+        raise HTTPException(status_code=400, detail="New password must be at least 4 characters.")
     with get_conn() as conn:
         conn.execute(
             "INSERT INTO settings (key, value) VALUES ('app_password', ?) "
@@ -896,7 +896,7 @@ def channel_thumb(username: str):
     try:
         clean = normalize_username(username)
     except ValueError:
-        raise HTTPException(status_code=400, detail="Usuário inválido.")
+        raise HTTPException(status_code=400, detail="Invalid username.")
 
     now = time.monotonic()
     cached = _thumb_cache.get(clean)
@@ -918,7 +918,7 @@ def channel_thumb(username: str):
         except Exception:
             continue
 
-    raise HTTPException(status_code=404, detail="Thumbnail indisponível.")
+    raise HTTPException(status_code=404, detail="Thumbnail unavailable.")
 
 
 @app.get("/api/logs", dependencies=[Depends(require_auth)])

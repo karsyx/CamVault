@@ -49,11 +49,11 @@ fi
 rm -f "${TRIGGER_FILE}"
 
 if [ -z "${REPO}" ]; then
-  write_status "error" "Repositório GitHub não informado no gatilho."
+  write_status "error" "GitHub repository missing in update trigger."
   exit 1
 fi
 
-write_status "updating" "Baixando código de ${REPO}@${BRANCH}..."
+write_status "updating" "Downloading code from ${REPO}@${BRANCH}..."
 
 cd "${APP_DIR}"
 
@@ -85,7 +85,7 @@ fi
 if ! git fetch --depth 1 "${AUTH_URL}" "${BRANCH}" 2>/tmp/camvault_git_err.$$; then
   ERR="$(tail -c 260 /tmp/camvault_git_err.$$ | tr '\n' ' ')"
   rm -f /tmp/camvault_git_err.$$
-  write_status "error" "Falha no git fetch: ${ERR}"
+  write_status "error" "git fetch failed: ${ERR}"
   exit 1
 fi
 rm -f /tmp/camvault_git_err.$$
@@ -109,14 +109,14 @@ fi
 printf '%s\n' "${NEW_COMMIT}" > "${COMMIT_FILE}.tmp.$$"
 chmod 666 "${COMMIT_FILE}.tmp.$$"
 mv -f "${COMMIT_FILE}.tmp.$$" "${COMMIT_FILE}"
-write_status "rebuilding" "Reconstruindo container Docker (${NEW_COMMIT:0:7})..." "${NEW_COMMIT}"
+write_status "rebuilding" "Rebuilding Docker container (${NEW_COMMIT:0:7})..." "${NEW_COMMIT}"
 
 if ! docker compose up -d --build >/tmp/camvault_build_err.$$ 2>&1; then
   ERR="$(tail -c 260 /tmp/camvault_build_err.$$ | tr '\n' ' ')"
   rm -f /tmp/camvault_build_err.$$
-  write_status "error" "Falha no docker compose build: ${ERR}" "${NEW_COMMIT}"
+  write_status "error" "docker compose build failed: ${ERR}" "${NEW_COMMIT}"
   exit 1
 fi
 rm -f /tmp/camvault_build_err.$$
 
-write_status "done" "Atualizado com sucesso para ${NEW_COMMIT:0:7}!" "${NEW_COMMIT}"
+write_status "done" "Successfully updated to ${NEW_COMMIT:0:7}!" "${NEW_COMMIT}"

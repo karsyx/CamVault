@@ -30,7 +30,7 @@ def normalize_repo(raw: str) -> str:
     if text.endswith(".git"):
         text = text[:-4]
     if not re.match(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", text):
-        raise ValueError("Repositório inválido. Use o formato usuario/repositorio ou URL do GitHub.")
+        raise ValueError("Invalid repository. Use owner/repo or a GitHub URL.")
     return text
 
 
@@ -89,14 +89,14 @@ def save_update_config(
     clean_repo = normalize_repo(repo)
     clean_branch = (branch or "main").strip()
     if not re.match(r"^[A-Za-z0-9_./-]+$", clean_branch):
-        raise ValueError("Nome de branch inválido.")
+        raise ValueError("Invalid branch name.")
     _set_setting("github_repo", clean_repo)
     _set_setting("github_branch", clean_branch)
     if clear_token:
         _set_setting("github_token", "")
     elif token is not None and token.strip():
         _set_setting("github_token", token.strip())
-    add_log("INFO", f"Configuração GitHub salva: {clean_repo or '(desativado)'} ({clean_branch})")
+    add_log("INFO", f"GitHub settings saved: {clean_repo or '(disabled)'} ({clean_branch})")
     return get_update_config()
 
 
@@ -124,14 +124,14 @@ def _fetch_latest_via_atom(repo: str, branch: str) -> tuple[str, str, str, str]:
     url = f"https://github.com/{repo}/commits/{branch}.atom"
     r = requests.get(url, headers={"User-Agent": "CamVault-Updater"}, timeout=12)
     if r.status_code == 404:
-        raise RuntimeError("Repositório ou branch não encontrado (se for privado, informe um Token GitHub).")
+        raise RuntimeError("Repository or branch not found (if private, provide a GitHub Token).")
     if r.status_code != 200:
-        raise RuntimeError(f"GitHub feed retornou HTTP {r.status_code}.")
+        raise RuntimeError(f"GitHub feed returned HTTP {r.status_code}.")
     root = ET.fromstring(r.text)
     ns = {"a": "http://www.w3.org/2005/Atom"}
     entry = root.find("a:entry", ns)
     if entry is None:
-        raise RuntimeError("Nenhum commit encontrado nessa branch.")
+        raise RuntimeError("No commits found on this branch.")
     entry_id = (entry.findtext("a:id", "", ns) or "").strip()
     m = re.search(r"([0-9a-f]{40})$", entry_id, re.IGNORECASE)
     remote_sha = m.group(1) if m else entry_id.rsplit("/", 1)[-1]
@@ -152,11 +152,11 @@ def _fetch_latest_via_api(repo: str, branch: str, token: str) -> tuple[str, str,
         headers["Authorization"] = f"Bearer {token}"
     r = requests.get(url, headers=headers, timeout=12)
     if r.status_code == 401:
-        raise RuntimeError("Token GitHub inválido ou expirado (HTTP 401).")
+        raise RuntimeError("Invalid or expired GitHub token (HTTP 401).")
     if r.status_code == 404:
-        raise RuntimeError("Repositório ou branch não encontrado (se for privado, informe um Token GitHub).")
+        raise RuntimeError("Repository or branch not found (if private, provide a GitHub Token).")
     if r.status_code != 200:
-        raise RuntimeError(f"GitHub API retornou HTTP {r.status_code}.")
+        raise RuntimeError(f"GitHub API returned HTTP {r.status_code}.")
     data = r.json()
     remote_sha = str(data.get("sha") or "").strip()
     commit_info = data.get("commit") or {}
@@ -211,7 +211,7 @@ def _check_github_sync() -> dict:
         _write_json(CHECK_CACHE_PATH, result)
 
         if update_available and prev.get("remote_commit") != remote_sha:
-            add_log("INFO", f"Nova atualização disponível no GitHub: {remote_sha[:7]} — {message}")
+            add_log("INFO", f"New update available on GitHub: {remote_sha[:7]} — {message}")
         return result
     except Exception as exc:
         err_msg = str(exc)[:220]
@@ -225,7 +225,7 @@ def _check_github_sync() -> dict:
             "error": err_msg,
         }
         _write_json(CHECK_CACHE_PATH, result)
-        add_log("WARN", f"Falha ao verificar atualização no GitHub: {err_msg}")
+        add_log("WARN", f"Failed to check GitHub for updates: {err_msg}")
         return result
 
 
@@ -254,7 +254,7 @@ def get_update_summary() -> dict:
 def trigger_host_update() -> dict:
     cfg = get_update_config(include_token=True)
     if not cfg["repo"]:
-        raise ValueError("Configure o repositório do GitHub antes de atualizar.")
+        raise ValueError("Configure a GitHub repository before updating.")
     if TRIGGER_PATH.exists():
         return {"ok": True, "already_pending": True}
 
@@ -282,12 +282,12 @@ def trigger_host_update() -> dict:
         STATUS_PATH,
         {
             "state": "queued",
-            "message": "Atualização solicitada! O servidor iniciará o git pull + rebuild em até 1 minuto...",
+            "message": "Update requested! The server will start git pull + rebuild within 1 minute...",
             "updated_at": now_iso,
         },
     )
     _write_json(TRIGGER_PATH, payload)
-    add_log("INFO", f"Atualização solicitada pelo app ({cfg['repo']}@{cfg['branch']}).")
+    add_log("INFO", f"Update requested from app ({cfg['repo']}@{cfg['branch']}).")
     return {"ok": True, "already_pending": False}
 
 

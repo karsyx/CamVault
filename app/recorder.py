@@ -37,7 +37,7 @@ def normalize_username(raw: str) -> str:
         text = m.group(1)
     text = text.strip("/").lower()
     if not re.match(r"^[a-z0-9_.-]+$", text):
-        raise ValueError("Nome de usuário inválido.")
+        raise ValueError("Invalid username.")
     return text
 
 
@@ -211,7 +211,7 @@ class RecorderManager:
         if low_disk and self.active_jobs:
             add_log(
                 "WARN",
-                f"Proteção de disco ativada ({disk['free_gb']:.2f} GB livre < limite {min_gb:.1f} GB). Parando {len(self.active_jobs)} gravação(ões).",
+                f"Disk protection triggered ({disk['free_gb']:.2f} GB free < {min_gb:.1f} GB limit). Stopping {len(self.active_jobs)} recording(s).",
             )
             for cid in list(self.active_jobs.keys()):
                 await self.stop_channel(cid, manual=False)
@@ -239,7 +239,7 @@ class RecorderManager:
                 with get_conn() as conn:
                     conn.execute(
                         "UPDATE channels SET last_error=? WHERE id=?",
-                        ("Espaço em disco insuficiente.", cid),
+                        ("Insufficient disk space.", cid),
                     )
 
         if rows:
@@ -265,7 +265,7 @@ class RecorderManager:
                     headers=headers_api,
                 )
                 if r.status_code != 200:
-                    msg = f"HTTP {r.status_code} ao consultar sala."
+                    msg = f"HTTP {r.status_code} while checking room."
                     add_log("ERROR", msg, username)
                     return {"status": "offline", "error": msg}
                 data = r.json()
@@ -273,7 +273,7 @@ class RecorderManager:
                 master_url = str(data.get("url") or "").strip()
                 if not data.get("success") or not master_url:
                     if any(k in room_status for k in ("private", "password", "hidden", "away", "group", "ticket")):
-                        return {"status": "private", "error": f"Sala {room_status}."}
+                        return {"status": "private", "error": f"Room is {room_status}."}
                     return {"status": "offline", "error": ""}
 
                 if not resolve_streams:
@@ -282,7 +282,7 @@ class RecorderManager:
                 # Fetch master LL-HLS playlist with Origin + Referer to extract session chunklists
                 rm = await session.get(master_url, headers=headers_cdn)
                 if rm.status_code != 200 or "#EXTM3U" not in rm.text:
-                    msg = f"Falha ao ler playlist m3u8 (HTTP {rm.status_code})."
+                    msg = f"Failed to read m3u8 playlist (HTTP {rm.status_code})."
                     add_log("ERROR", msg, username)
                     return {"status": "error", "error": msg}
 
@@ -329,7 +329,7 @@ class RecorderManager:
                     "error": "",
                 }
         except Exception as exc:
-            msg = f"Erro ao consultar Chaturbate: {str(exc)[:180]}"
+            msg = f"Error checking Chaturbate: {str(exc)[:180]}"
             add_log("ERROR", msg, username)
             return {"status": "offline", "error": msg}
 
@@ -366,7 +366,7 @@ class RecorderManager:
             return
         low_disk, disk, min_gb = is_low_disk()
         if low_disk:
-            msg = f"Espaço em disco insuficiente ({disk['free_gb']:.2f} GB livre < limite {min_gb:.1f} GB)."
+            msg = f"Insufficient disk space ({disk['free_gb']:.2f} GB free < {min_gb:.1f} GB limit)."
             add_log("WARN", msg, username)
             with get_conn() as conn:
                 conn.execute("UPDATE channels SET last_error=? WHERE id=?", (msg, channel_id))
@@ -399,7 +399,7 @@ class RecorderManager:
             final_mp4=final_mp4,
         )
         self.active_jobs[channel_id] = job
-        add_log("INFO", f"Gravação iniciada ({filename})", username)
+        add_log("INFO", f"Recording started ({filename})", username)
         asyncio.create_task(self._run_recording_job(job, probe))
 
     async def _run_recording_job(self, job: ActiveJob, probe: dict) -> None:
@@ -487,9 +487,9 @@ class RecorderManager:
                     if not stall_triggered and (total_stalled or video_stalled):
                         stall_triggered = True
                         reason = (
-                            "Faixa de vídeo sem dados (somente áudio detectado) — encerrando para reconectar."
+                            "Video track stalled (audio-only detected) — stopping to reconnect."
                             if video_stalled and not total_stalled
-                            else f"Sem novos dados há {STALL_TIMEOUT_SECONDS}s (sessão expirada/travada) — finalizando para salvar."
+                            else f"No new data for {STALL_TIMEOUT_SECONDS}s (session expired/stalled) — finalizing to save."
                         )
                         add_log("WARN", reason, job.username)
                         try:
@@ -528,7 +528,7 @@ class RecorderManager:
             if proc.returncode not in (0, None, -2, -15) and last_chunks:
                 detail = " | ".join(last_chunks[-2:])
                 print(f"[CamVault] N_m3u8DL-RE ({job.username}) rc={proc.returncode}: {detail}", flush=True)
-                add_log("ERROR", f"N_m3u8DL-RE encerrou (rc={proc.returncode}): {detail[:300]}", job.username)
+                add_log("ERROR", f"N_m3u8DL-RE exited (rc={proc.returncode}): {detail[:300]}", job.username)
 
             with get_conn() as conn:
                 conn.execute(
@@ -539,7 +539,7 @@ class RecorderManager:
             await self._finalize_recording(job)
         except Exception as exc:
             print(f"[CamVault] recording job error ({job.username}): {exc!r}", flush=True)
-            add_log("ERROR", f"Erro na gravação: {exc}", job.username)
+            add_log("ERROR", f"Recording error: {exc}", job.username)
             with get_conn() as conn:
                 conn.execute(
                     "UPDATE recordings SET status='error', ended_at=datetime('now') WHERE id=?",
@@ -583,7 +583,7 @@ class RecorderManager:
                 break
 
         if video_candidate is None:
-            add_log("WARN", "Gravação descartada: capturou somente áudio (sem faixa de vídeo).", job.username)
+            add_log("WARN", "Recording discarded: audio-only capture (no video track).", job.username)
             with get_conn() as conn:
                 conn.execute("DELETE FROM recordings WHERE id=?", (job.recording_id,))
             return
@@ -652,7 +652,7 @@ class RecorderManager:
                 (size_bytes, round(duration, 1), job.recording_id),
             )
         mb = size_bytes / (1024 * 1024)
-        add_log("INFO", f"Gravação finalizada: {job.final_mp4.name} ({mb:.1f} MB, {int(duration)}s)", job.username)
+        add_log("INFO", f"Recording finished: {job.final_mp4.name} ({mb:.1f} MB, {int(duration)}s)", job.username)
         await generate_video_thumb(job.final_mp4, job.recording_id, duration)
 
     async def stop_channel(self, channel_id: int, manual: bool = False) -> None:
@@ -662,7 +662,7 @@ class RecorderManager:
         if not job or not job.process:
             return
         if manual:
-            add_log("INFO", "Gravação parada manualmente pelo usuário", job.username)
+            add_log("INFO", "Recording stopped manually by user", job.username)
         job.stop_requested = True
         if job.process.returncode is None:
             try:

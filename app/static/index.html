@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CamVault — Chaturbate Studio</title>
+  <title>CamVault — Stream Recorder</title>
   <style>
     :root {
       --bg: #090c12;
@@ -280,11 +280,11 @@
   <div id="loginView" class="container login-box hidden">
     <div class="panel-card">
       <div class="logo" style="margin-bottom:8px;">● CamVault</div>
-      <p class="muted" style="margin-top:0;">Digite a senha do servidor para acessar.</p>
+      <p class="muted" style="margin-top:0;">Enter your server password to sign in.</p>
       <form id="loginForm" class="row" style="flex-direction: column; align-items: stretch;">
-        <input id="loginPassword" type="password" placeholder="Senha" required autofocus />
+        <input id="loginPassword" type="password" placeholder="Password" required autofocus />
         <div id="loginError" class="error-text hidden"></div>
-        <button type="submit" class="primary">Entrar</button>
+        <button type="submit" class="primary">Sign In</button>
       </form>
     </div>
   </div>
@@ -293,82 +293,82 @@
     <header>
       <div class="brand">
         <span class="logo">● CamVault</span>
-        <span id="diskPill" class="pill">Disco: --</span>
-        <span id="activePill" class="pill">Gravando: 0</span>
+        <span id="diskPill" class="pill">Disk: --</span>
+        <span id="activePill" class="pill">Recording: 0</span>
         <span id="pollPill" class="pill">Auto-check: --</span>
       </div>
       <div class="row">
-        <button id="pauseToggleBtn" type="button" class="pause-toggle" onclick="toggleGlobalPause()" title="Interrompe todas as gravações (inclusive favoritas) até desligar">
+        <button id="pauseToggleBtn" type="button" class="pause-toggle" onclick="toggleGlobalPause()" title="Stops all recordings (including favorites) until turned off">
           <span class="toggle-track"><span class="toggle-thumb"></span></span>
-          <span id="pauseToggleLabel">Pausar tudo</span>
+          <span id="pauseToggleLabel">Pause all</span>
         </button>
-        <button id="storageBtn" class="sm">💾 Disco/Canal</button>
-        <button id="settingsBtn" class="sm">⚙ Config</button>
+        <button id="storageBtn" class="sm">💾 Disk/Channel</button>
+        <button id="settingsBtn" class="sm">⚙ Settings</button>
         <button id="logsBtn" class="sm">📋 Logs</button>
         <button id="cookiesBtn" class="sm">Cookies</button>
-        <button id="logoutBtn" class="sm hidden">Sair</button>
+        <button id="logoutBtn" class="sm hidden">Sign Out</button>
       </div>
     </header>
     <div id="pausedBanner" class="panel-card hidden" style="border-color:rgba(245,158,11,.6); background:rgba(120,53,15,.28); padding:12px 16px;">
-      <strong style="color:#fcd34d;">⏸ Gravações pausadas:</strong>
-      <span class="muted" style="color:#fde68a;">Todas as gravações (inclusive favoritas) estão interrompidas. Desative o botão <strong>Pausado</strong> no topo para retomar.</span>
+      <strong style="color:#fcd34d;">⏸ Recordings paused:</strong>
+      <span class="muted" style="color:#fde68a;">All recordings (including favorites) are paused. Turn off the <strong>Paused</strong> toggle at the top to resume.</span>
     </div>
     <div id="updateBanner" class="panel-card hidden" style="border-color:rgba(59,130,246,.6); background:rgba(30,58,138,.28); padding:12px 16px;">
       <div class="row" style="justify-content:space-between;">
         <div>
-          <strong id="updateBannerTitle" style="color:#93c5fd;">⬆ Nova atualização disponível no GitHub</strong>
+          <strong id="updateBannerTitle" style="color:#93c5fd;">⬆ New update available on GitHub</strong>
           <div id="updateBannerMsg" class="muted" style="color:#dbeafe; margin-top:2px;"></div>
         </div>
         <div class="row">
-          <a id="updateBannerLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden"><button type="button" class="sm">Ver no GitHub ↗</button></a>
-          <button id="updateBannerApplyBtn" type="button" class="sm primary" onclick="applyGithubUpdate()">⬆ Atualizar agora</button>
+          <a id="updateBannerLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden"><button type="button" class="sm">View on GitHub ↗</button></a>
+          <button id="updateBannerApplyBtn" type="button" class="sm primary" onclick="applyGithubUpdate()">⬆ Update now</button>
         </div>
       </div>
     </div>
     <div id="lowDiskBanner" class="panel-card hidden" style="border-color:rgba(239,68,68,.55); background:rgba(127,29,29,.25); padding:12px 16px;">
-      <strong style="color:#fca5a5;">⚠ Proteção de disco ativa:</strong>
+      <strong style="color:#fca5a5;">⚠ Disk protection active:</strong>
       <span id="lowDiskMsg" class="muted" style="color:#fecaca;"></span>
     </div>
 
     <div class="toolbar">
       <nav class="tabs">
         <button class="tab-btn active" data-tab="recordings" onclick="switchTab('recordings')">
-          🎬 Vídeos Gravados <span id="countRecordings" class="tab-count">0</span>
+          🎬 Recorded Videos <span id="countRecordings" class="tab-count">0</span>
         </button>
         <button class="tab-btn" data-tab="channels" onclick="switchTab('channels')">
-          📡 Canais Monitorados <span id="countChannels" class="tab-count">0</span>
+          📡 Monitored Channels <span id="countChannels" class="tab-count">0</span>
         </button>
         <button class="tab-btn" data-tab="live" onclick="switchTab('live')">
-          🔴 Gravando <span id="countLive" class="tab-count">0</span>
+          🔴 Recording <span id="countLive" class="tab-count">0</span>
         </button>
         <button class="tab-btn" data-tab="favorites" onclick="switchTab('favorites')">
-          ★ Favoritos <span id="countFavorites" class="tab-count">0</span>
+          ★ Favorites <span id="countFavorites" class="tab-count">0</span>
         </button>
       </nav>
-      <input id="searchInput" class="search-box" type="search" placeholder="🔍 Buscar canal por nome..." />
+      <input id="searchInput" class="search-box" type="search" placeholder="🔍 Search channel by name..." />
     </div>
 
-    <!-- ABA 1: VÍDEOS GRAVADOS -->
+    <!-- TAB 1: RECORDED VIDEOS -->
     <section id="tab-recordings" class="tab-panel">
       <div class="panel-card">
         <div class="row" style="justify-content: space-between; margin-bottom: 14px;">
           <div class="row">
-            <h2 style="margin:0;">Vídeos Gravados</h2>
-            <button id="bulkDeleteBtn" class="sm danger hidden" onclick="bulkDeleteSelected()">🗑 Excluir selecionados (0)</button>
+            <h2 style="margin:0;">Recorded Videos</h2>
+            <button id="bulkDeleteBtn" class="sm danger hidden" onclick="bulkDeleteSelected()">🗑 Delete selected (0)</button>
           </div>
           <div class="row">
             <label class="row muted" style="cursor:pointer; font-size:0.84rem;">
-              <input id="filterFavRecs" type="checkbox" /> Só favoritos ★
+              <input id="filterFavRecs" type="checkbox" /> Favorites only ★
             </label>
-            <select id="sortRecs" title="Ordenar vídeos">
-              <option value="newest">Mais recentes</option>
-              <option value="oldest">Mais antigos</option>
-              <option value="largest">Maior tamanho</option>
-              <option value="longest">Maior duração</option>
-              <option value="name">Nome (A–Z)</option>
+            <select id="sortRecs" title="Sort videos">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="largest">Largest size</option>
+              <option value="longest">Longest duration</option>
+              <option value="name">Name (A–Z)</option>
             </select>
             <select id="filterUser">
-              <option value="">Todos os canais</option>
+              <option value="">All channels</option>
             </select>
           </div>
         </div>
@@ -376,14 +376,14 @@
           <table>
             <thead>
               <tr>
-                <th style="width:36px;"><input id="selectAllRecs" type="checkbox" title="Selecionar todos" /></th>
-                <th style="width:104px;">Prévia</th>
-                <th>Vídeo</th>
-                <th>Canal</th>
+                <th style="width:36px;"><input id="selectAllRecs" type="checkbox" title="Select all" /></th>
+                <th style="width:104px;">Preview</th>
+                <th>Video</th>
+                <th>Channel</th>
                 <th>Status</th>
-                <th>Duração</th>
-                <th>Tamanho</th>
-                <th>Ações</th>
+                <th>Duration</th>
+                <th>Size</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody id="recordingsBody"></tbody>
@@ -392,19 +392,19 @@
       </div>
     </section>
 
-    <!-- ABA 2: CANAIS MONITORADOS -->
+    <!-- TAB 2: MONITORED CHANNELS -->
     <section id="tab-channels" class="tab-panel hidden">
       <div class="panel-card">
-        <h2>Adicionar Canal Monitorado</h2>
+        <h2>Add Monitored Channel</h2>
         <form id="addChannelForm" class="row">
-          <input id="channelInput" type="text" placeholder="Ex: kitty__bunny ou https://chaturbate.com/kitty__bunny/" style="flex:1; min-width:240px;" required />
+          <input id="channelInput" type="text" placeholder="e.g. kitty__bunny or https://chaturbate.com/kitty__bunny/" style="flex:1; min-width:240px;" required />
           <select id="channelQuality">
-            <option value="0">Melhor qualidade</option>
-            <option value="1080">Máx 1080p</option>
-            <option value="720" selected>Máx 720p (recomendado)</option>
-            <option value="480">Máx 480p</option>
+            <option value="0">Best quality</option>
+            <option value="1080">Max 1080p</option>
+            <option value="720" selected>Max 720p (recommended)</option>
+            <option value="480">Max 480p</option>
           </select>
-          <button type="submit" class="primary">+ Adicionar</button>
+          <button type="submit" class="primary">+ Add</button>
         </form>
         <div id="channelError" class="error-text hidden" style="margin-top:8px;"></div>
       </div>
@@ -413,25 +413,25 @@
       <div id="channelsPagination" class="pagination"></div>
     </section>
 
-    <!-- ABA 3: GRAVANDO -->
+    <!-- TAB 3: RECORDING -->
     <section id="tab-live" class="tab-panel hidden">
       <div id="liveGrid" class="grid"></div>
     </section>
 
-    <!-- ABA 4: FAVORITOS -->
+    <!-- TAB 4: FAVORITES -->
     <section id="tab-favorites" class="tab-panel hidden">
       <div class="panel-card">
-        <h2>Adicionar Direto aos Favoritos (Auto-Gravação)</h2>
-        <p class="muted" style="margin-top:-4px;">Adiciona automaticamente aos Favoritos e aos Canais Monitorados. Todas as lives abaixo começam a gravar assim que ficarem online.</p>
+        <h2>Add Directly to Favorites (Auto-Record)</h2>
+        <p class="muted" style="margin-top:-4px;">Automatically adds to both Favorites and Monitored Channels. All favorite channels below start recording automatically as soon as they go online.</p>
         <form id="addFavForm" class="row">
-          <input id="favInput" type="text" placeholder="Ex: kitty__bunny ou https://chaturbate.com/kitty__bunny/" style="flex:1; min-width:240px;" required />
+          <input id="favInput" type="text" placeholder="e.g. kitty__bunny or https://chaturbate.com/kitty__bunny/" style="flex:1; min-width:240px;" required />
           <select id="favQuality">
-            <option value="0">Melhor qualidade</option>
-            <option value="1080">Máx 1080p</option>
-            <option value="720" selected>Máx 720p (recomendado)</option>
-            <option value="480">Máx 480p</option>
+            <option value="0">Best quality</option>
+            <option value="1080">Max 1080p</option>
+            <option value="720" selected>Max 720p (recommended)</option>
+            <option value="480">Max 480p</option>
           </select>
-          <button type="submit" class="primary">★ Adicionar aos Favoritos</button>
+          <button type="submit" class="primary">★ Add to Favorites</button>
         </form>
         <div id="favError" class="error-text hidden" style="margin-top:8px;"></div>
       </div>
@@ -445,28 +445,28 @@
   <div id="playerModal" class="modal-backdrop hidden">
     <div class="modal">
       <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
-        <strong id="playerTitle">Reproduzir vídeo</strong>
+        <strong id="playerTitle">Play video</strong>
         <div class="row">
-          <span class="muted" style="font-size:0.76rem;">Velocidade:</span>
+          <span class="muted" style="font-size:0.76rem;">Speed:</span>
           <button class="speed-btn" data-speed="0.5" onclick="setPlaySpeed(0.5)">0.5x</button>
           <button class="speed-btn active" data-speed="1" onclick="setPlaySpeed(1)">1x</button>
           <button class="speed-btn" data-speed="1.25" onclick="setPlaySpeed(1.25)">1.25x</button>
           <button class="speed-btn" data-speed="1.5" onclick="setPlaySpeed(1.5)">1.5x</button>
           <button class="speed-btn" data-speed="2" onclick="setPlaySpeed(2)">2x</button>
-          <button id="closePlayerBtn" class="sm">Fechar</button>
+          <button id="closePlayerBtn" class="sm">Close</button>
         </div>
       </div>
       <video id="videoPlayer" controls autoplay playsinline></video>
       <div class="row" style="justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);">
         <div class="row">
-          <button type="button" class="sm" onclick="markPlayerClip('start')">📍 Marcar início</button>
-          <button type="button" class="sm" onclick="markPlayerClip('end')">🏁 Marcar fim</button>
-          <span id="playerClipBadge" class="pill">Trecho: -- → --</span>
+          <button type="button" class="sm" onclick="markPlayerClip('start')">📍 Mark start</button>
+          <button type="button" class="sm" onclick="markPlayerClip('end')">🏁 Mark end</button>
+          <span id="playerClipBadge" class="pill">Clip: -- → --</span>
         </div>
-        <button type="button" id="playerCutBtn" class="sm primary" onclick="openTrimFromPlayer()">✂ Cortar trecho</button>
+        <button type="button" id="playerCutBtn" class="sm primary" onclick="openTrimFromPlayer()">✂ Trim clip</button>
       </div>
       <div class="muted" style="margin-top:8px; font-size:0.76rem;">
-        Atalhos: <code>←/→</code> ±5s • <code>J/L</code> ±10s • <code>Espaço</code> Play/Pause • <code>M</code> Mudo • <code>F</code> Tela cheia • <code>Esc</code> Fechar
+        Shortcuts: <code>←/→</code> ±5s • <code>J/L</code> ±10s • <code>Space</code> Play/Pause • <code>M</code> Mute • <code>F</code> Fullscreen • <code>Esc</code> Close
       </div>
     </div>
   </div>
@@ -475,33 +475,33 @@
   <div id="trimModal" class="modal-backdrop hidden">
     <div class="modal" style="max-width:860px;">
       <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
-        <strong id="trimTitle">✂ Cortar vídeo</strong>
-        <button id="closeTrimBtn" class="sm">Fechar</button>
+        <strong id="trimTitle">✂ Trim video</strong>
+        <button id="closeTrimBtn" class="sm">Close</button>
       </div>
       <video id="trimPlayer" controls playsinline style="max-height:50vh; margin-bottom:12px;"></video>
       <form id="trimForm" class="row" style="flex-direction: column; align-items: stretch; gap: 10px;">
         <div class="row">
           <div style="flex:1; min-width:170px;">
-            <label class="muted" style="display:block; margin-bottom:4px;">Início (HH:MM:SS ou MM:SS)</label>
+            <label class="muted" style="display:block; margin-bottom:4px;">Start (HH:MM:SS or MM:SS)</label>
             <div class="row">
               <input id="trimStart" type="text" value="00:00:00" placeholder="00:00:00" style="flex:1;" required />
-              <button type="button" class="sm" onclick="setTrimFromPlayer('start')">Usar tempo atual</button>
+              <button type="button" class="sm" onclick="setTrimFromPlayer('start')">Use current time</button>
             </div>
           </div>
           <div style="flex:1; min-width:170px;">
-            <label class="muted" style="display:block; margin-bottom:4px;">Fim (HH:MM:SS ou MM:SS)</label>
+            <label class="muted" style="display:block; margin-bottom:4px;">End (HH:MM:SS or MM:SS)</label>
             <div class="row">
               <input id="trimEnd" type="text" value="00:05:00" placeholder="01:22:21" style="flex:1;" required />
-              <button type="button" class="sm" onclick="setTrimFromPlayer('end')">Usar tempo atual</button>
+              <button type="button" class="sm" onclick="setTrimFromPlayer('end')">Use current time</button>
             </div>
           </div>
         </div>
         <div class="row" style="justify-content: space-between;">
           <label class="row muted" style="cursor:pointer;">
             <input id="trimAutoDownload" type="checkbox" checked />
-            Baixar automaticamente após cortar
+            Download automatically after trimming
           </label>
-          <button id="trimSubmitBtn" type="submit" class="primary">✂ Cortar e Salvar</button>
+          <button id="trimSubmitBtn" type="submit" class="primary">✂ Trim & Save</button>
         </div>
         <div id="trimError" class="error-text hidden"></div>
       </form>
@@ -512,18 +512,18 @@
   <div id="qualityModal" class="modal-backdrop hidden">
     <div class="modal" style="max-width:420px;">
       <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
-        <strong id="qualityModalTitle">Qualidade de gravação</strong>
-        <button id="closeQualityBtn" class="sm">Fechar</button>
+        <strong id="qualityModalTitle">Recording quality</strong>
+        <button id="closeQualityBtn" class="sm">Close</button>
       </div>
-      <p class="muted" style="margin-top:0;">Escolha a resolução máxima para as próximas gravações deste canal.</p>
+      <p class="muted" style="margin-top:0;">Choose the maximum resolution for future recordings of this channel.</p>
       <div class="row" style="flex-direction: column; align-items: stretch;">
         <select id="editQualitySelect">
-          <option value="0">Melhor qualidade disponível</option>
-          <option value="1080">Máx 1080p</option>
-          <option value="720">Máx 720p (recomendado)</option>
-          <option value="480">Máx 480p</option>
+          <option value="0">Best available quality</option>
+          <option value="1080">Max 1080p</option>
+          <option value="720">Max 720p (recommended)</option>
+          <option value="480">Max 480p</option>
         </select>
-        <button id="saveQualityBtn" class="primary">Salvar qualidade</button>
+        <button id="saveQualityBtn" class="primary">Save quality</button>
       </div>
     </div>
   </div>
@@ -532,69 +532,69 @@
   <div id="storageModal" class="modal-backdrop hidden">
     <div class="modal" style="max-width:640px;">
       <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
-        <strong>💾 Uso de Disco por Canal</strong>
-        <button id="closeStorageBtn" class="sm">Fechar</button>
+        <strong>💾 Disk Usage by Channel</strong>
+        <button id="closeStorageBtn" class="sm">Close</button>
       </div>
       <div id="storageSummary" class="muted" style="margin-bottom: 12px;"></div>
       <div id="storageList" style="max-height:60vh; overflow-y:auto; display:flex; flex-direction:column; gap:10px;"></div>
     </div>
   </div>
 
-  <!-- Settings Modal (Disk Limit + Export/Import + Password) -->
+  <!-- Settings Modal (Disk Limit + Export/Import + GitHub + Password) -->
   <div id="settingsModal" class="modal-backdrop hidden">
     <div class="modal" style="max-width:520px;">
       <div class="row" style="justify-content: space-between; margin-bottom: 14px;">
-        <strong>⚙ Configurações do CamVault</strong>
-        <button id="closeSettingsBtn" class="sm">Fechar</button>
+        <strong>⚙ CamVault Settings</strong>
+        <button id="closeSettingsBtn" class="sm">Close</button>
       </div>
 
       <div style="padding-bottom:14px; margin-bottom:14px; border-bottom:1px solid var(--border);">
-        <strong style="font-size:0.9rem;">🛡 Proteção de Disco Cheio</strong>
-        <p class="muted" style="margin:4px 0 8px;">Se o espaço livre cair abaixo deste valor (GB), gravações ativas são paradas e novas são bloqueadas.</p>
+        <strong style="font-size:0.9rem;">🛡 Low Disk Space Protection</strong>
+        <p class="muted" style="margin:4px 0 8px;">If free space drops below this threshold (GB), active recordings are stopped and new ones are blocked.</p>
         <div class="row">
           <input id="minFreeGbInput" type="number" min="0" max="500" step="1" value="10" style="width:110px;" />
-          <span class="muted">GB livres mínimos (0 = usa 5%)</span>
-          <button id="saveDiskLimitBtn" class="sm primary" style="margin-left:auto;">Salvar</button>
+          <span class="muted">Min free GB (0 = uses 5%)</span>
+          <button id="saveDiskLimitBtn" class="sm primary" style="margin-left:auto;">Save</button>
         </div>
       </div>
 
       <div style="padding-bottom:14px; margin-bottom:14px; border-bottom:1px solid var(--border);">
-        <strong style="font-size:0.9rem;">📦 Backup de Canais e Favoritos</strong>
-        <p class="muted" style="margin:4px 0 8px;">Exporte ou restaure toda sua lista de canais monitorados, qualidades e favoritos em arquivo JSON.</p>
+        <strong style="font-size:0.9rem;">📦 Channel & Favorites Backup</strong>
+        <p class="muted" style="margin:4px 0 8px;">Export or restore your full list of monitored channels, quality limits, and favorites as a JSON file.</p>
         <div class="row">
-          <button id="exportChannelsBtn" class="sm">⬇ Exportar canais (.json)</button>
-          <button id="importChannelsBtn" class="sm">⬆ Importar canais (.json)</button>
+          <button id="exportChannelsBtn" class="sm">⬇ Export channels (.json)</button>
+          <button id="importChannelsBtn" class="sm">⬆ Import channels (.json)</button>
           <input id="importChannelsFile" type="file" accept=".json,application/json" class="hidden" />
         </div>
       </div>
 
       <div style="padding-bottom:14px; margin-bottom:14px; border-bottom:1px solid var(--border);">
-        <strong style="font-size:0.9rem;">🐙 Atualizações via GitHub (checagem diária)</strong>
-        <p class="muted" style="margin:4px 0 8px;">Verifica automaticamente 1x por dia se há novos commits no repositório e permite atualizar com 1 clique.</p>
+        <strong style="font-size:0.9rem;">🐙 GitHub Updates (daily check)</strong>
+        <p class="muted" style="margin:4px 0 8px;">Checks once a day for new commits on your repository and lets you update with 1 click.</p>
         <div class="row" style="flex-direction:column; align-items:stretch; gap:8px;">
           <div class="row">
-            <input id="ghRepoInput" type="text" placeholder="usuario/camvault ou https://github.com/..." style="flex:1; min-width:210px;" />
+            <input id="ghRepoInput" type="text" placeholder="owner/repo or https://github.com/..." style="flex:1; min-width:210px;" />
             <input id="ghBranchInput" type="text" value="main" placeholder="Branch (main)" style="width:110px;" />
           </div>
           <div class="row">
-            <input id="ghTokenInput" type="password" placeholder="Token GitHub (opcional — apenas se repo for privado)" style="flex:1; min-width:210px;" />
-            <button id="ghClearTokenBtn" type="button" class="sm danger hidden" onclick="clearGithubToken()">Limpar token</button>
+            <input id="ghTokenInput" type="password" placeholder="GitHub Token (optional — only for private repos)" style="flex:1; min-width:210px;" />
+            <button id="ghClearTokenBtn" type="button" class="sm danger hidden" onclick="clearGithubToken()">Clear token</button>
           </div>
-          <div id="ghStatusText" class="muted" style="font-size:0.79rem;">Não configurado.</div>
+          <div id="ghStatusText" class="muted" style="font-size:0.79rem;">Not configured.</div>
           <div class="row" style="justify-content:space-between;">
             <div class="row">
-              <button id="ghSaveBtn" type="button" class="sm primary" onclick="saveGithubConfig()">Salvar GitHub</button>
-              <button id="ghCheckBtn" type="button" class="sm" onclick="checkGithubNow()">🔍 Checar agora</button>
+              <button id="ghSaveBtn" type="button" class="sm primary" onclick="saveGithubConfig()">Save GitHub</button>
+              <button id="ghCheckBtn" type="button" class="sm" onclick="checkGithubNow()">🔍 Check now</button>
             </div>
-            <button id="ghApplyBtn" type="button" class="sm primary hidden" onclick="applyGithubUpdate()">⬆ Atualizar agora</button>
+            <button id="ghApplyBtn" type="button" class="sm primary hidden" onclick="applyGithubUpdate()">⬆ Update now</button>
           </div>
         </div>
       </div>
 
       <div>
-        <strong style="font-size:0.9rem;">🔑 Senha de Acesso</strong>
-        <p class="muted" style="margin:4px 0 8px;">Altere a senha de login da interface web.</p>
-        <button id="passwordBtn" class="sm">Alterar senha...</button>
+        <strong style="font-size:0.9rem;">🔑 Access Password</strong>
+        <p class="muted" style="margin:4px 0 8px;">Change the login password for the web interface.</p>
+        <button id="passwordBtn" class="sm">Change password...</button>
       </div>
     </div>
   </div>
@@ -603,15 +603,15 @@
   <div id="passwordModal" class="modal-backdrop hidden">
     <div class="modal" style="max-width:420px;">
       <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
-        <strong>Alterar Senha de Acesso</strong>
-        <button id="closePasswordBtn" class="sm">Fechar</button>
+        <strong>Change Access Password</strong>
+        <button id="closePasswordBtn" class="sm">Close</button>
       </div>
       <form id="passwordForm" class="row" style="flex-direction: column; align-items: stretch;">
-        <input id="curPwd" type="password" placeholder="Senha atual" required />
-        <input id="newPwd" type="password" placeholder="Nova senha (mín. 4 caracteres)" required minlength="4" />
-        <input id="confirmPwd" type="password" placeholder="Confirmar nova senha" required minlength="4" />
+        <input id="curPwd" type="password" placeholder="Current password" required />
+        <input id="newPwd" type="password" placeholder="New password (min. 4 characters)" required minlength="4" />
+        <input id="confirmPwd" type="password" placeholder="Confirm new password" required minlength="4" />
         <div id="pwdError" class="error-text hidden"></div>
-        <button type="submit" class="primary">Salvar nova senha</button>
+        <button type="submit" class="primary">Save new password</button>
       </form>
     </div>
   </div>
@@ -620,26 +620,26 @@
   <div id="logsModal" class="modal-backdrop hidden">
     <div class="modal" style="max-width:920px;">
       <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
-        <strong>📋 Logs do CamVault (últimos 500 eventos)</strong>
+        <strong>📋 CamVault Logs (last 500 events)</strong>
         <div class="row">
           <select id="logLevelFilter" style="padding:6px 10px; font-size:0.82rem;">
-            <option value="">Todos</option>
-            <option value="ERROR">Só Erros</option>
-            <option value="WARN">Avisos e Erros</option>
+            <option value="">All</option>
+            <option value="ERROR">Errors only</option>
+            <option value="WARN">Warnings & Errors</option>
           </select>
-          <button id="refreshLogsBtn" class="sm">↻ Atualizar</button>
-          <button id="clearLogsBtn" class="sm danger">🗑 Limpar</button>
-          <button id="closeLogsBtn" class="sm">Fechar</button>
+          <button id="refreshLogsBtn" class="sm">↻ Refresh</button>
+          <button id="clearLogsBtn" class="sm danger">🗑 Clear</button>
+          <button id="closeLogsBtn" class="sm">Close</button>
         </div>
       </div>
       <div style="max-height:62vh; overflow-y:auto; border:1px solid var(--border); border-radius:10px;">
         <table>
           <thead>
             <tr>
-              <th style="width:155px;">Data / Hora</th>
-              <th style="width:80px;">Nível</th>
-              <th style="width:140px;">Canal</th>
-              <th>Mensagem</th>
+              <th style="width:155px;">Date / Time</th>
+              <th style="width:80px;">Level</th>
+              <th style="width:140px;">Channel</th>
+              <th>Message</th>
             </tr>
           </thead>
           <tbody id="logsBody"></tbody>
@@ -652,13 +652,13 @@
   <div id="cookiesModal" class="modal-backdrop hidden">
     <div class="modal" style="max-width:600px;">
       <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
-        <strong>Cookies do Chaturbate (Opcional)</strong>
-        <button id="closeCookiesBtn" class="sm">Fechar</button>
+        <strong>Chaturbate Cookies (Optional)</strong>
+        <button id="closeCookiesBtn" class="sm">Close</button>
       </div>
-      <p class="muted">Cole no formato Netscape <code>cookies.txt</code> apenas se necessário (deixe vazio para remover).</p>
+      <p class="muted">Paste in Netscape <code>cookies.txt</code> format only if needed (leave empty to remove).</p>
       <textarea id="cookiesText" rows="8" style="width:100%;" placeholder="# Netscape HTTP Cookie File..."></textarea>
       <div class="row" style="justify-content: flex-end; margin-top: 10px;">
-        <button id="saveCookiesBtn" class="primary">Salvar Cookies</button>
+        <button id="saveCookiesBtn" class="primary">Save Cookies</button>
       </div>
     </div>
   </div>
@@ -727,11 +727,11 @@
       });
       if (res.status === 401 && url !== "/api/login") {
         showLogin();
-        throw new Error("Não autenticado");
+        throw new Error("Not authenticated");
       }
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data.detail || `Erro ${res.status}`);
+        throw new Error(data.detail || `Error ${res.status}`);
       }
       return res.json();
     }
@@ -796,7 +796,7 @@
           }),
         });
         $("channelInput").value = "";
-        showToast("Canal adicionado aos monitorados.");
+        showToast("Channel added to monitored list.");
         await refreshAll();
       } catch (err) {
         $("channelError").textContent = err.message;
@@ -817,7 +817,7 @@
           }),
         });
         $("favInput").value = "";
-        showToast("Canal adicionado aos Favoritos (auto-gravação).");
+        showToast("Channel added to Favorites (auto-record).");
         await refreshAll();
       } catch (err) {
         $("favError").textContent = err.message;
@@ -832,11 +832,11 @@
           api("/api/channels"),
           api(`/api/recordings${$("filterUser").value ? `?username=${encodeURIComponent($("filterUser").value)}` : ""}`),
         ]);
-        $("diskPill").textContent = `Livre: ${fmtBytes(st.disk.free_bytes)} (${st.disk.free_percent}%)`;
+        $("diskPill").textContent = `Free: ${fmtBytes(st.disk.free_bytes)} (${st.disk.free_percent}%)`;
         $("diskPill").classList.toggle("danger-pill", Boolean(st.low_disk));
         if (st.low_disk) {
           $("lowDiskBanner").classList.remove("hidden");
-          $("lowDiskMsg").textContent = `Apenas ${st.disk.free_gb} GB livres (limite mínimo: ${st.min_free_gb} GB). Libere espaço ou ajuste em ⚙ Config.`;
+          $("lowDiskMsg").textContent = `Only ${st.disk.free_gb} GB free (minimum limit: ${st.min_free_gb} GB). Free up space or adjust in ⚙ Settings.`;
         } else {
           $("lowDiskBanner").classList.add("hidden");
         }
@@ -845,21 +845,21 @@
         }
         isPaused = Boolean(st.paused);
         $("pauseToggleBtn").classList.toggle("is-paused", isPaused);
-        $("pauseToggleLabel").textContent = isPaused ? "Pausado" : "Pausar tudo";
+        $("pauseToggleLabel").textContent = isPaused ? "Paused" : "Pause all";
         $("pausedBanner").classList.toggle("hidden", !isPaused);
 
         const upd = st.update || {};
         const inProgress = upd.trigger_pending || upd.apply_state === "queued" || upd.apply_state === "updating" || upd.apply_state === "rebuilding";
         if (inProgress) {
           $("updateBanner").classList.remove("hidden");
-          $("updateBannerTitle").textContent = "🔄 Atualização em andamento...";
-          $("updateBannerMsg").textContent = upd.apply_message || "Baixando e reconstruindo o CamVault no servidor...";
+          $("updateBannerTitle").textContent = "🔄 Update in progress...";
+          $("updateBannerMsg").textContent = upd.apply_message || "Downloading and rebuilding CamVault on the server...";
           $("updateBannerApplyBtn").classList.add("hidden");
           $("updateBannerLink").classList.add("hidden");
         } else if (upd.update_available) {
           $("updateBanner").classList.remove("hidden");
-          $("updateBannerTitle").textContent = `⬆ Nova atualização disponível (${upd.remote_short || "GitHub"})`;
-          $("updateBannerMsg").textContent = upd.remote_message || "Clique em 'Atualizar agora' para baixar e aplicar.";
+          $("updateBannerTitle").textContent = `⬆ New update available (${upd.remote_short || "GitHub"})`;
+          $("updateBannerMsg").textContent = upd.remote_message || "Click 'Update now' to download and apply.";
           $("updateBannerApplyBtn").classList.remove("hidden");
           if (upd.remote_url) {
             $("updateBannerLink").href = upd.remote_url;
@@ -871,8 +871,8 @@
           $("updateBanner").classList.add("hidden");
         }
         $("activePill").textContent = st.max_concurrent > 0
-          ? `Gravando: ${st.active_recordings}/${st.max_concurrent}`
-          : `Gravando: ${st.active_recordings}`;
+          ? `Recording: ${st.active_recordings}/${st.max_concurrent}`
+          : `Recording: ${st.active_recordings}`;
         $("pollPill").textContent = `Auto-check: ${st.poll_interval_seconds}s`;
 
         lastChannels = ch.channels;
@@ -939,7 +939,7 @@
       }
       let html = "";
       for (let p = 1; p <= totalPages; p++) {
-        html += `<button class="page-btn ${p === curPage ? "active" : ""}" onclick="setPage('${mode}', ${p})">${p}ª página</button>`;
+        html += `<button class="page-btn ${p === curPage ? "active" : ""}" onclick="setPage('${mode}', ${p})">Page ${p}</button>`;
       }
       pagEl.innerHTML = html;
     }
@@ -952,11 +952,11 @@
 
     function statusBadge(status) {
       const labels = {
-        recording: "GRAVANDO",
+        recording: "RECORDING",
         online: "ONLINE",
-        private: "PRIVADO",
+        private: "PRIVATE",
         offline: "OFFLINE",
-        error: "ERRO",
+        error: "ERROR",
       };
       return `<span class="badge ${status}"><span class="dot"></span>${labels[status] || status}</span>`;
     }
@@ -964,52 +964,52 @@
     function renderChannelGrid(container, list, mode) {
       if (!list.length) {
         const msg = searchQuery
-          ? `Nenhum canal encontrado para "${searchQuery}".`
+          ? `No channels found for "${searchQuery}".`
           : mode === "live"
-            ? "Nenhuma gravação em andamento no momento."
+            ? "No active recordings right now."
             : mode === "favorites"
-              ? "Nenhum canal nos favoritos ainda. Adicione acima ou clique em ☆ Favoritar."
-              : "Nenhum canal monitorado ainda. Adicione um canal acima.";
+              ? "No favorite channels yet. Add one above or click ☆ Favorite."
+              : "No monitored channels yet. Add a channel above.";
         container.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">${msg}</div>`;
         return;
       }
 
       container.innerHTML = list.map((c) => {
-        const qLabel = c.max_height ? `${c.max_height}p` : "Melhor";
+        const qLabel = c.max_height ? `${c.max_height}p` : "Best";
         const isFav = Boolean(c.favorite);
         const isRec = c.status === "recording";
         const initial = c.username.slice(0, 2).toUpperCase();
         const bottomLeft = isRec
           ? `⏱ ${fmtDur(c.live_duration)} • ${fmtBytes(c.live_bytes)}`
-          : `${c.video_count} vídeo(s) • ${fmtBytes(c.total_bytes)}`;
+          : `${c.video_count} video(s) • ${fmtBytes(c.total_bytes)}`;
 
-        const cfgBtn = `<button class="sm" onclick="openQualityModal(${c.id}, '${c.username}', ${c.max_height || 0})" title="Alterar qualidade de gravação">⚙</button>`;
+        const cfgBtn = `<button class="sm" onclick="openQualityModal(${c.id}, '${c.username}', ${c.max_height || 0})" title="Change recording quality">⚙</button>`;
 
         let actions = "";
         if (mode === "live") {
-          actions = `<button class="sm danger" style="flex:1;" onclick="stopChannel(${c.id})">⏹ Parar gravação</button>`;
+          actions = `<button class="sm danger" style="flex:1;" onclick="stopChannel(${c.id})">⏹ Stop recording</button>`;
         } else if (mode === "favorites") {
           actions = `
             ${isRec
-              ? `<button class="sm danger" onclick="stopChannel(${c.id})">⏹ Parar</button>`
-              : `<button class="sm primary" onclick="recordChannel(${c.id})">● Gravar</button>
-                 <button class="sm" onclick="checkChannel(${c.id})">↻ Checar</button>
+              ? `<button class="sm danger" onclick="stopChannel(${c.id})">⏹ Stop</button>`
+              : `<button class="sm primary" onclick="recordChannel(${c.id})">● Record</button>
+                 <button class="sm" onclick="checkChannel(${c.id})">↻ Check</button>
                  ${cfgBtn}`}
-            <button class="sm danger" onclick="setFavorite(${c.id}, false)">Remover ★</button>`;
+            <button class="sm danger" onclick="setFavorite(${c.id}, false)">Remove ★</button>`;
         } else {
           actions = `
             ${isRec
-              ? `<button class="sm danger" onclick="stopChannel(${c.id})">⏹ Parar</button>`
-              : `<button class="sm primary" onclick="recordChannel(${c.id})">● Gravar</button>
-                 <button class="sm" onclick="checkChannel(${c.id})">↻ Checar</button>
+              ? `<button class="sm danger" onclick="stopChannel(${c.id})">⏹ Stop</button>`
+              : `<button class="sm primary" onclick="recordChannel(${c.id})">● Record</button>
+                 <button class="sm" onclick="checkChannel(${c.id})">↻ Check</button>
                  ${cfgBtn}`}
-            <button class="sm ${isFav ? "fav-active" : ""}" onclick="setFavorite(${c.id}, ${!isFav})" title="Favoritar para gravação automática">${isFav ? "★" : "☆"}</button>
-            <button class="sm danger" onclick="deleteChannel(${c.id}, '${c.username}')" title="Excluir canal">🗑</button>`;
+            <button class="sm ${isFav ? "fav-active" : ""}" onclick="setFavorite(${c.id}, ${!isFav})" title="Favorite for auto-recording">${isFav ? "★" : "☆"}</button>
+            <button class="sm danger" onclick="deleteChannel(${c.id}, '${c.username}')" title="Delete channel">🗑</button>`;
         }
 
         return `
           <div class="ch-card ${isRec ? "is-recording" : ""}">
-            <a class="thumb-wrap" href="${roomUrl(c.username)}" target="_blank" rel="noopener noreferrer" title="Abrir live de ${c.username} no Chaturbate">
+            <a class="thumb-wrap" href="${roomUrl(c.username)}" target="_blank" rel="noopener noreferrer" title="Open ${c.username}'s live room on Chaturbate">
               <img src="${thumbUrl(c.username)}" alt="${c.username}" loading="lazy"
                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
               <div class="thumb-fallback">${initial}</div>
@@ -1038,7 +1038,7 @@
     function updateBulkUI(visibleIds) {
       const btn = $("bulkDeleteBtn");
       const count = selectedRecIds.size;
-      btn.textContent = `🗑 Excluir selecionados (${count})`;
+      btn.textContent = `🗑 Delete selected (${count})`;
       btn.classList.toggle("hidden", count === 0);
       const selectAll = $("selectAllRecs");
       selectAll.checked = visibleIds.length > 0 && visibleIds.every((id) => selectedRecIds.has(id));
@@ -1048,7 +1048,7 @@
       const sel = $("filterUser");
       const current = sel.value;
       const names = [...new Set(channels.map((c) => c.username))];
-      sel.innerHTML = `<option value="">Todos os canais</option>` +
+      sel.innerHTML = `<option value="">All channels</option>` +
         names.map((n) => `<option value="${n}" ${n === current ? "selected" : ""}>${n}</option>`).join("");
 
       const visibleIds = recordings.map((r) => r.id);
@@ -1056,13 +1056,13 @@
 
       const tbody = $("recordingsBody");
       if (!recordings.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="muted">Nenhum vídeo gravado encontrado.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="muted">No recorded videos found.</td></tr>`;
         return;
       }
       tbody.innerHTML = recordings.map((r) => {
         const ready = r.status === "ready";
         const badge = ready ? "online" : (r.status === "processing" ? "private" : "error");
-        const label = { ready: "Pronto", processing: "Finalizando...", error: "Erro" }[r.status] || r.status;
+        const label = { ready: "Ready", processing: "Finalizing...", error: "Error" }[r.status] || r.status;
         const checked = selectedRecIds.has(r.id) ? "checked" : "";
         const isFav = Boolean(r.favorite);
         const title = (r.display_name || r.filename).replace(/'/g, "");
@@ -1088,11 +1088,11 @@
             <td>
               <div class="row" style="flex-wrap:nowrap; gap:6px;">
                 ${ready ? `<button class="sm primary" onclick="playVideo(${r.id}, '${title}')">▶</button>
-                           <button class="sm" onclick="openTrimModal(${r.id}, '${title}', ${r.duration_seconds || 0})" title="Cortar vídeo">✂</button>
-                           <a href="/api/recordings/${r.id}/download"><button class="sm" type="button" title="Baixar MP4">⬇</button></a>` : ""}
-                <button class="sm" onclick="renameRecording(${r.id}, '${(r.display_name || "").replace(/'/g, "")}')" title="Renomear vídeo">✎</button>
-                <button class="sm ${isFav ? "fav-active" : ""}" onclick="toggleRecFavorite(${r.id}, ${!isFav})" title="${isFav ? "Vídeo protegido (clique para desproteger)" : "Favoritar / proteger contra exclusão"}">${isFav ? "★" : "☆"}</button>
-                <button class="sm danger" onclick="deleteRecording(${r.id}, '${safeFile}')" ${isFav ? "disabled title='Desfavorite antes de excluir'" : "title='Excluir'"}>🗑</button>
+                           <button class="sm" onclick="openTrimModal(${r.id}, '${title}', ${r.duration_seconds || 0})" title="Trim video">✂</button>
+                           <a href="/api/recordings/${r.id}/download"><button class="sm" type="button" title="Download MP4">⬇</button></a>` : ""}
+                <button class="sm" onclick="renameRecording(${r.id}, '${(r.display_name || "").replace(/'/g, "")}')" title="Rename video">✎</button>
+                <button class="sm ${isFav ? "fav-active" : ""}" onclick="toggleRecFavorite(${r.id}, ${!isFav})" title="${isFav ? "Protected video (click to unprotect)" : "Favorite / protect from deletion"}">${isFav ? "★" : "☆"}</button>
+                <button class="sm danger" onclick="deleteRecording(${r.id}, '${safeFile}')" ${isFav ? "disabled title='Unfavorite before deleting'" : "title='Delete'"}>🗑</button>
               </div>
             </td>
           </tr>`;
@@ -1118,25 +1118,25 @@
     window.bulkDeleteSelected = async () => {
       const ids = [...selectedRecIds];
       if (!ids.length) return;
-      if (!confirm(`Excluir permanentemente ${ids.length} vídeo(s) selecionado(s)? (Vídeos protegidos com ★ serão ignorados.)`)) return;
+      if (!confirm(`Permanently delete ${ids.length} selected video(s)? (Protected ★ videos will be skipped.)`)) return;
       const res = await api("/api/recordings/bulk-delete", { method: "POST", body: JSON.stringify({ ids }) });
       selectedRecIds.clear();
-      const extra = res.skipped_protected ? ` (${res.skipped_protected} protegido(s) mantido(s))` : "";
-      showToast(`${res.deleted} vídeo(s) excluído(s)${extra}.`);
+      const extra = res.skipped_protected ? ` (${res.skipped_protected} protected kept)` : "";
+      showToast(`${res.deleted} video(s) deleted${extra}.`);
       refreshAll();
     };
 
     window.renameRecording = async (id, currentName) => {
-      const next = prompt("Novo nome de exibição (deixe vazio para voltar ao nome do arquivo):", currentName || "");
+      const next = prompt("New display name (leave empty to revert to filename):", currentName || "");
       if (next === null) return;
       await api(`/api/recordings/${id}`, { method: "PATCH", body: JSON.stringify({ display_name: next }) });
-      showToast("Nome atualizado.");
+      showToast("Name updated.");
       refreshAll();
     };
 
     window.toggleRecFavorite = async (id, favorite) => {
       await api(`/api/recordings/${id}`, { method: "PATCH", body: JSON.stringify({ favorite }) });
-      showToast(favorite ? "Vídeo favoritado e protegido ★" : "Proteção removida.");
+      showToast(favorite ? "Video favorited & protected ★" : "Protection removed.");
       refreshAll();
     };
 
@@ -1149,7 +1149,7 @@
 
     window.openQualityModal = (id, username, currentHeight) => {
       editingChannelId = id;
-      $("qualityModalTitle").textContent = `Qualidade — ${username}`;
+      $("qualityModalTitle").textContent = `Quality — ${username}`;
       $("editQualitySelect").value = String(currentHeight || 0);
       $("qualityModal").classList.remove("hidden");
     };
@@ -1161,7 +1161,7 @@
         body: JSON.stringify({ max_height: Number($("editQualitySelect").value) }),
       });
       $("qualityModal").classList.add("hidden");
-      showToast("Qualidade atualizada.");
+      showToast("Quality updated.");
       refreshAll();
     };
 
@@ -1175,7 +1175,7 @@
       e.preventDefault();
       $("pwdError").classList.add("hidden");
       if ($("newPwd").value !== $("confirmPwd").value) {
-        $("pwdError").textContent = "A confirmação da nova senha não confere.";
+        $("pwdError").textContent = "New password confirmation does not match.";
         $("pwdError").classList.remove("hidden");
         return;
       }
@@ -1185,7 +1185,7 @@
           body: JSON.stringify({ current_password: $("curPwd").value, new_password: $("newPwd").value }),
         });
         $("passwordModal").classList.add("hidden");
-        showToast("Senha alterada com sucesso!");
+        showToast("Password changed successfully!");
       } catch (err) {
         $("pwdError").textContent = err.message;
         $("pwdError").classList.remove("hidden");
@@ -1193,29 +1193,33 @@
     };
 
     window.recordChannel = async (id) => {
-      await api(`/api/channels/${id}/record`, { method: "POST" });
-      showToast("Iniciando verificação/gravação...");
-      refreshAll();
+      try {
+        await api(`/api/channels/${id}/record`, { method: "POST" });
+        showToast("Starting check/recording...");
+        refreshAll();
+      } catch (err) {
+        showToast(err.message);
+      }
     };
     window.checkChannel = async (id) => {
       await api(`/api/channels/${id}/check`, { method: "POST" });
-      showToast("Status atualizado.");
+      showToast("Status updated.");
       refreshAll();
     };
     window.stopChannel = async (id) => {
       await api(`/api/channels/${id}/stop`, { method: "POST" });
-      showToast("Parando gravação e salvando MP4...");
+      showToast("Stopping recording and saving MP4...");
       refreshAll();
     };
     window.setFavorite = async (id, favorite) => {
       await api(`/api/channels/${id}`, { method: "PATCH", body: JSON.stringify({ favorite }) });
-      showToast(favorite ? "Adicionado aos Favoritos ★" : "Removido dos Favoritos (mantido em Monitorados).");
+      showToast(favorite ? "Added to Favorites ★" : "Removed from Favorites (kept in Monitored).");
       refreshAll();
     };
     window.deleteChannel = async (id, name) => {
-      if (!confirm(`Excluir ${name} de Canais Monitorados?`)) return;
+      if (!confirm(`Delete ${name} from Monitored Channels?`)) return;
       await api(`/api/channels/${id}`, { method: "DELETE" });
-      showToast(`Canal ${name} excluído.`);
+      showToast(`Channel ${name} deleted.`);
       refreshAll();
     };
     let playingRec = null;
@@ -1224,7 +1228,7 @@
     function updatePlayerClipBadge() {
       const s = playerClipStart !== null ? fmtHMS(playerClipStart) : "--";
       const e = playerClipEnd !== null ? fmtHMS(playerClipEnd) : "--";
-      $("playerClipBadge").textContent = `Trecho: ${s} → ${e}`;
+      $("playerClipBadge").textContent = `Clip: ${s} → ${e}`;
     }
     window.playVideo = (id, name) => {
       const rec = lastRecordings.find((r) => r.id === id);
@@ -1241,10 +1245,10 @@
       const t = Math.floor($("videoPlayer").currentTime || 0);
       if (which === "start") {
         playerClipStart = t;
-        showToast(`Início marcado em ${fmtHMS(t)}`);
+        showToast(`Start marked at ${fmtHMS(t)}`);
       } else {
         playerClipEnd = t;
-        showToast(`Fim marcado em ${fmtHMS(t)}`);
+        showToast(`End marked at ${fmtHMS(t)}`);
       }
       updatePlayerClipBadge();
     };
@@ -1269,7 +1273,7 @@
     }
     window.openTrimModal = (id, name, dur, presetStart, presetEnd) => {
       trimmingRecId = id;
-      $("trimTitle").textContent = `✂ Cortar — ${name}`;
+      $("trimTitle").textContent = `✂ Trim — ${name}`;
       $("trimStart").value = presetStart || "00:00:00";
       $("trimEnd").value = presetEnd || fmtHMS(dur || 60);
       $("trimError").classList.add("hidden");
@@ -1292,7 +1296,7 @@
       $("trimError").classList.add("hidden");
       const btn = $("trimSubmitBtn");
       btn.disabled = true;
-      btn.textContent = "Cortando...";
+      btn.textContent = "Trimming...";
       try {
         const res = await api(`/api/recordings/${trimmingRecId}/trim`, {
           method: "POST",
@@ -1304,7 +1308,7 @@
         $("trimPlayer").pause();
         $("trimPlayer").src = "";
         $("trimModal").classList.add("hidden");
-        showToast(`Corte salvo: ${res.recording.filename}`);
+        showToast(`Clip saved: ${res.recording.filename}`);
         await refreshAll();
         if ($("trimAutoDownload").checked && res.download_url) {
           window.location.href = res.download_url;
@@ -1314,14 +1318,14 @@
         $("trimError").classList.remove("hidden");
       } finally {
         btn.disabled = false;
-        btn.textContent = "✂ Cortar e Salvar";
+        btn.textContent = "✂ Trim & Save";
       }
     };
     window.deleteRecording = async (id, name) => {
-      if (!confirm(`Excluir permanentemente o arquivo ${name}?`)) return;
+      if (!confirm(`Permanently delete file ${name}?`)) return;
       await api(`/api/recordings/${id}`, { method: "DELETE" });
       selectedRecIds.delete(id);
-      showToast("Vídeo excluído.");
+      showToast("Video deleted.");
       refreshAll();
     };
 
@@ -1332,10 +1336,10 @@
     async function loadStorageStats() {
       try {
         const data = await api("/api/stats/storage");
-        $("storageSummary").textContent = `Total em gravações: ${fmtBytes(data.total_bytes)} • Livre no SSD: ${fmtBytes(data.disk.free_bytes)} (${data.disk.free_percent}%)`;
+        $("storageSummary").textContent = `Total in recordings: ${fmtBytes(data.total_bytes)} • Free on SSD: ${fmtBytes(data.disk.free_bytes)} (${data.disk.free_percent}%)`;
         const list = data.channels || [];
         if (!list.length) {
-          $("storageList").innerHTML = `<div class="muted">Nenhuma gravação pronta ainda.</div>`;
+          $("storageList").innerHTML = `<div class="muted">No completed recordings yet.</div>`;
           return;
         }
         $("storageList").innerHTML = list.map((c) => `
@@ -1343,8 +1347,8 @@
             <div class="row" style="justify-content:space-between;">
               <strong>${c.username}</strong>
               <div class="row">
-                <span class="muted">${c.video_count} vídeo(s) • ${fmtDur(c.total_duration)} • <strong>${fmtBytes(c.total_bytes)}</strong> (${c.percent}%)</span>
-                <button class="sm" onclick="filterByChannelFromStorage('${c.username}')">Ver vídeos</button>
+                <span class="muted">${c.video_count} video(s) • ${fmtDur(c.total_duration)} • <strong>${fmtBytes(c.total_bytes)}</strong> (${c.percent}%)</span>
+                <button class="sm" onclick="filterByChannelFromStorage('${c.username}')">View videos</button>
               </div>
             </div>
             <div class="disk-bar-bg"><div class="disk-bar-fill" style="width:${Math.max(2, c.percent)}%;"></div></div>
@@ -1371,23 +1375,23 @@
         $("ghBranchInput").value = cfg.branch || "main";
         $("ghTokenInput").value = "";
         $("ghTokenInput").placeholder = cfg.has_token
-          ? "Token salvo ✓ (deixe vazio para manter)"
-          : "Token GitHub (opcional — apenas se repo for privado)";
+          ? "Token saved ✓ (leave blank to keep)"
+          : "GitHub Token (optional — only for private repos)";
         $("ghClearTokenBtn").classList.toggle("hidden", !cfg.has_token);
 
         if (!cfg.repo) {
-          $("ghStatusText").textContent = "Repositório não configurado.";
+          $("ghStatusText").textContent = "Repository not configured.";
           $("ghApplyBtn").classList.add("hidden");
         } else if (chk.error) {
-          $("ghStatusText").innerHTML = `<span style="color:#fca5a5;">Erro: ${chk.error}</span> (checado em ${chk.last_checked_at || "--"})`;
+          $("ghStatusText").innerHTML = `<span style="color:#fca5a5;">Error: ${chk.error}</span> (checked at ${chk.last_checked_at || "--"})`;
           $("ghApplyBtn").classList.add("hidden");
         } else {
           const inst = cfg.installed_commit ? cfg.installed_commit.slice(0, 7) : "local";
           const rem = chk.remote_short || "--";
           const stateStr = chk.update_available
-            ? `<strong style="color:#93c5fd;">Atualização disponível (${inst} → ${rem})</strong>: ${chk.remote_message || ""}`
-            : `Atualizado (${inst}) • última checagem: ${chk.last_checked_at || "--"}`;
-          const apStr = ap.state === "error" ? ` • <span style="color:#fca5a5;">Última atualização falhou: ${ap.message || ""}</span>` : "";
+            ? `<strong style="color:#93c5fd;">Update available (${inst} → ${rem})</strong>: ${chk.remote_message || ""}`
+            : `Up to date (${inst}) • last check: ${chk.last_checked_at || "--"}`;
+          const apStr = ap.state === "error" ? ` • <span style="color:#fca5a5;">Last update failed: ${ap.message || ""}</span>` : "";
           $("ghStatusText").innerHTML = stateStr + apStr;
           $("ghApplyBtn").classList.toggle("hidden", !chk.update_available);
         }
@@ -1397,7 +1401,7 @@
       try {
         const btn = $("ghSaveBtn");
         btn.disabled = true;
-        btn.textContent = "Salvando...";
+        btn.textContent = "Saving...";
         await api("/api/updates/config", {
           method: "POST",
           body: JSON.stringify({
@@ -1406,18 +1410,18 @@
             token: $("ghTokenInput").value.trim() || null,
           }),
         });
-        showToast("Configuração do GitHub salva e verificada.");
+        showToast("GitHub settings saved and checked.");
         await loadUpdateSettings();
         await refreshAll();
       } catch (err) {
         showToast(err.message);
       } finally {
         $("ghSaveBtn").disabled = false;
-        $("ghSaveBtn").textContent = "Salvar GitHub";
+        $("ghSaveBtn").textContent = "Save GitHub";
       }
     };
     window.clearGithubToken = async () => {
-      if (!confirm("Remover o token GitHub salvo?")) return;
+      if (!confirm("Remove the saved GitHub token?")) return;
       try {
         await api("/api/updates/config", {
           method: "POST",
@@ -1427,7 +1431,7 @@
             clear_token: true,
           }),
         });
-        showToast("Token removido.");
+        showToast("Token removed.");
         await loadUpdateSettings();
       } catch (err) {
         showToast(err.message);
@@ -1436,27 +1440,27 @@
     window.checkGithubNow = async () => {
       const btn = $("ghCheckBtn");
       btn.disabled = true;
-      btn.textContent = "Checando...";
+      btn.textContent = "Checking...";
       try {
         const res = await api("/api/updates/check", { method: "POST" });
         const chk = res.check || {};
         if (chk.error) showToast(chk.error);
-        else if (chk.update_available) showToast(`Atualização disponível: ${chk.remote_short}!`);
-        else showToast("Você já está na versão mais recente.");
+        else if (chk.update_available) showToast(`Update available: ${chk.remote_short}!`);
+        else showToast("You are already on the latest version.");
         await loadUpdateSettings();
         await refreshAll();
       } catch (err) {
         showToast(err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "🔍 Checar agora";
+        btn.textContent = "🔍 Check now";
       }
     };
     window.applyGithubUpdate = async () => {
-      if (!confirm("Baixar atualização do GitHub e reconstruir o CamVault agora? O app ficará offline por ~15–30 segundos durante o rebuild.")) return;
+      if (!confirm("Download update from GitHub and rebuild CamVault now? The app will be offline for ~15–30 seconds during the rebuild.")) return;
       try {
         await api("/api/updates/apply", { method: "POST" });
-        showToast("Atualização iniciada! O servidor fará o rebuild em instantes.");
+        showToast("Update started! The server will rebuild shortly.");
         await loadUpdateSettings();
         await refreshAll();
       } catch (err) {
@@ -1470,7 +1474,7 @@
       try {
         const val = Number($("minFreeGbInput").value);
         const res = await api("/api/settings/disk", { method: "POST", body: JSON.stringify({ min_free_gb: val }) });
-        showToast(`Limite de disco salvo: ${res.min_free_gb} GB.`);
+        showToast(`Disk limit saved: ${res.min_free_gb} GB.`);
         refreshAll();
       } catch (err) {
         showToast(err.message);
@@ -1483,10 +1487,10 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `camvault-canais-${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `camvault-channels-${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast(`${data.channels.length} canal(is) exportado(s).`);
+        showToast(`${data.channels.length} channel(s) exported.`);
       } catch (err) {
         showToast(err.message);
       }
@@ -1500,10 +1504,10 @@
         const parsed = JSON.parse(await file.text());
         const channels = Array.isArray(parsed) ? parsed : (parsed.channels || []);
         const res = await api("/api/channels/import", { method: "POST", body: JSON.stringify({ channels }) });
-        showToast(`Importado: ${res.added} novo(s), ${res.updated} atualizado(s).`);
+        showToast(`Imported: ${res.added} added, ${res.updated} updated.`);
         refreshAll();
       } catch (err) {
-        showToast(`Erro ao importar JSON: ${err.message}`);
+        showToast(`JSON import error: ${err.message}`);
       }
     };
     $("closePlayerBtn").onclick = () => {
@@ -1527,9 +1531,9 @@
         });
         isPaused = Boolean(res.paused);
         if (isPaused) {
-          showToast(`Gravações pausadas${res.stopped ? ` (${res.stopped} interrompida(s))` : ""}.`);
+          showToast(`Recordings paused${res.stopped ? ` (${res.stopped} stopped)` : ""}.`);
         } else {
-          showToast("Gravações liberadas! Favoritas voltarão a gravar automaticamente.");
+          showToast("Recordings resumed! Online favorites will auto-record.");
         }
         await refreshAll();
       } catch (err) {
@@ -1601,7 +1605,7 @@
         const data = await api(url);
         const rows = data.logs || [];
         if (!rows.length) {
-          $("logsBody").innerHTML = `<tr><td colspan="4" class="muted">Nenhum log registrado ainda.</td></tr>`;
+          $("logsBody").innerHTML = `<tr><td colspan="4" class="muted">No logs recorded yet.</td></tr>`;
           return;
         }
         $("logsBody").innerHTML = rows.map((l) => {
@@ -1621,10 +1625,10 @@
     $("refreshLogsBtn").onclick = loadLogs;
     $("logLevelFilter").onchange = loadLogs;
     $("clearLogsBtn").onclick = async () => {
-      if (!confirm("Limpar todos os logs?")) return;
+      if (!confirm("Clear all logs?")) return;
       await api("/api/logs", { method: "DELETE" });
       loadLogs();
-      showToast("Logs limpos.");
+      showToast("Logs cleared.");
     };
 
     $("cookiesBtn").onclick = () => $("cookiesModal").classList.remove("hidden");
@@ -1632,7 +1636,7 @@
     $("saveCookiesBtn").onclick = async () => {
       await api("/api/settings/cookies", { method: "POST", body: JSON.stringify({ cookies: $("cookiesText").value }) });
       $("cookiesModal").classList.add("hidden");
-      showToast("Cookies salvos.");
+      showToast("Cookies saved.");
     };
 
     boot();
