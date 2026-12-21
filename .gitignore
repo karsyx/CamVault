@@ -1,0 +1,10 @@
+data/
+downloads/
+.env
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+__pycache__/
+*.pyc
+.DS_Store
+cookies.txt
