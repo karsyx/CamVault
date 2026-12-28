@@ -231,6 +231,18 @@
     .pill.danger-pill { background: rgba(239,68,68,.2); border-color: rgba(239,68,68,.5); color: #fca5a5; font-weight: 700; }
     .disk-bar-bg { width: 100%; height: 8px; border-radius: 999px; background: rgba(148,163,184,0.16); overflow: hidden; margin-top: 5px; }
     .disk-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #3b82f6, #8b5cf6); }
+    .upd-prog-wrap { width: 100%; height: 9px; border-radius: 999px; background: rgba(15,23,42,0.7); border: 1px solid rgba(147,197,253,0.22); overflow: hidden; margin-top: 10px; }
+    .upd-prog-bar {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, #3b82f6, #60a5fa, #38bdf8, #3b82f6);
+      background-size: 200% 100%;
+      transition: width .45s ease;
+      animation: updShimmer 1.6s linear infinite;
+    }
+    @keyframes updShimmer { 0% { background-position: 0% 0%; } 100% { background-position: 200% 0%; } }
+    .upd-steps { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 7px; font-size: 0.76rem; color: #94a3b8; }
+    .upd-step.active { color: #93c5fd; font-weight: 700; }
+    .upd-step.done { color: #4ade80; }
     .pause-toggle {
       display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px;
       border-radius: 999px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
@@ -322,6 +334,15 @@
         <div class="row">
           <a id="updateBannerLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden"><button type="button" class="sm">View on GitHub ↗</button></a>
           <button id="updateBannerApplyBtn" type="button" class="sm primary" onclick="applyGithubUpdate()">⬆ Update now</button>
+        </div>
+      </div>
+      <div id="updateProgressBox" class="hidden">
+        <div class="upd-prog-wrap"><div id="updateProgressBar" class="upd-prog-bar"></div></div>
+        <div class="upd-steps">
+          <span id="updStepQueued" class="upd-step">1. Queued</span>
+          <span id="updStepDownloading" class="upd-step">2. Downloading...</span>
+          <span id="updStepInstalling" class="upd-step">3. Installing...</span>
+          <span id="updStepRestarting" class="upd-step">4. Restarting...</span>
         </div>
       </div>
     </div>
@@ -676,6 +697,7 @@
     let editingChannelId = null;
     let lastChannels = [];
     let lastRecordings = [];
+    let wasUpdating = false;
 
     function showToast(msg) {
       const t = $("toast");
@@ -849,18 +871,43 @@
         $("pausedBanner").classList.toggle("hidden", !isPaused);
 
         const upd = st.update || {};
-        const inProgress = upd.trigger_pending || upd.apply_state === "queued" || upd.apply_state === "updating" || upd.apply_state === "rebuilding";
+        const stName = upd.apply_state || "";
+        const inProgress = upd.trigger_pending || ["queued", "downloading", "updating", "installing", "rebuilding", "restarting"].includes(stName);
         if (inProgress) {
+          wasUpdating = true;
+          const pctMap = { queued: 12, downloading: 32, updating: 32, installing: 62, rebuilding: 62, restarting: 88 };
+          const pct = Math.max(upd.apply_progress || 0, pctMap[stName] || 15);
+          const stageIdx = (stName === "restarting") ? 3 : (stName === "installing" || stName === "rebuilding") ? 2 : (stName === "downloading" || stName === "updating") ? 1 : 0;
+          const stageTitles = ["⏳ Update queued...", "⬇ Downloading update...", "⚙ Installing & building...", "🔄 Restarting CamVault..."];
           $("updateBanner").classList.remove("hidden");
-          $("updateBannerTitle").textContent = "🔄 Update in progress...";
-          $("updateBannerMsg").textContent = upd.apply_message || "Downloading and rebuilding CamVault on the server...";
+          $("updateBannerTitle").textContent = `${stageTitles[stageIdx]} (${pct}%)`;
+          $("updateBannerMsg").textContent = upd.apply_message || "Applying update on the server...";
           $("updateBannerApplyBtn").classList.add("hidden");
           $("updateBannerLink").classList.add("hidden");
+          $("updateProgressBox").classList.remove("hidden");
+          $("updateProgressBar").style.width = `${pct}%`;
+          ["updStepQueued", "updStepDownloading", "updStepInstalling", "updStepRestarting"].forEach((id, i) => {
+            $(id).classList.toggle("done", i < stageIdx);
+            $(id).classList.toggle("active", i === stageIdx);
+          });
+        } else if (wasUpdating && stName === "done") {
+          wasUpdating = false;
+          $("updateBanner").classList.remove("hidden");
+          $("updateBannerTitle").textContent = "✅ Update complete! (100%)";
+          $("updateBannerMsg").textContent = "Reloading interface...";
+          $("updateProgressBox").classList.remove("hidden");
+          $("updateProgressBar").style.width = "100%";
+          ["updStepQueued", "updStepDownloading", "updStepInstalling", "updStepRestarting"].forEach((id) => {
+            $(id).classList.add("done"); $(id).classList.remove("active");
+          });
+          setTimeout(() => window.location.reload(), 1500);
         } else if (upd.update_available) {
+          wasUpdating = false;
           $("updateBanner").classList.remove("hidden");
           $("updateBannerTitle").textContent = `⬆ New update available (${upd.remote_short || "GitHub"})`;
           $("updateBannerMsg").textContent = upd.remote_message || "Click 'Update now' to download and apply.";
           $("updateBannerApplyBtn").classList.remove("hidden");
+          $("updateProgressBox").classList.add("hidden");
           if (upd.remote_url) {
             $("updateBannerLink").href = upd.remote_url;
             $("updateBannerLink").classList.remove("hidden");
@@ -868,7 +915,9 @@
             $("updateBannerLink").classList.add("hidden");
           }
         } else {
+          wasUpdating = false;
           $("updateBanner").classList.add("hidden");
+          $("updateProgressBox").classList.add("hidden");
         }
         $("activePill").textContent = st.max_concurrent > 0
           ? `Recording: ${st.active_recordings}/${st.max_concurrent}`
@@ -885,7 +934,19 @@
         }
 
         renderAll();
-      } catch {}
+      } catch {
+        if (wasUpdating) {
+          $("updateBanner").classList.remove("hidden");
+          $("updateBannerTitle").textContent = "🔄 Restarting CamVault... (92%)";
+          $("updateBannerMsg").textContent = "Waiting for the updated server to come back online...";
+          $("updateProgressBox").classList.remove("hidden");
+          $("updateProgressBar").style.width = "92%";
+          ["updStepQueued", "updStepDownloading", "updStepInstalling"].forEach((id) => {
+            $(id).classList.add("done"); $(id).classList.remove("active");
+          });
+          $("updStepRestarting").classList.add("active");
+        }
+      }
     }
 
     function renderAll() {

@@ -299,6 +299,7 @@ def system_status():
             "remote_url": chk.get("remote_url", ""),
             "apply_state": ap.get("state", ""),
             "apply_message": ap.get("message", ""),
+            "apply_progress": int(ap.get("progress") or 0),
             "trigger_pending": bool(upd.get("trigger_pending")),
         },
     }

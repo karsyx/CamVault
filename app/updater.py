@@ -282,7 +282,8 @@ def trigger_host_update() -> dict:
         STATUS_PATH,
         {
             "state": "queued",
-            "message": "Update requested! The server will start git pull + rebuild within 1 minute...",
+            "message": "Waiting for server to start update (up to 1 min)...",
+            "progress": 10,
             "updated_at": now_iso,
         },
     )

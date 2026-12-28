@@ -22,13 +22,15 @@ write_status() {
   local state="$1"
   local msg="$2"
   local commit="${3:-}"
-  python3 - "$STATUS_FILE" "$state" "$msg" "$commit" <<'PY'
+  local progress="${4:-0}"
+  python3 - "$STATUS_FILE" "$state" "$msg" "$commit" "$progress" <<'PY'
 import json, os, sys, datetime
-path, state, msg, commit = sys.argv[1:5]
+path, state, msg, commit, progress = sys.argv[1:6]
 data = {
     "state": state,
     "message": msg,
     "commit": commit,
+    "progress": int(progress),
     "updated_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
 }
 tmp = f"{path}.tmp.{os.getpid()}"
@@ -53,7 +55,7 @@ if [ -z "${REPO}" ]; then
   exit 1
 fi
 
-write_status "updating" "Downloading code from ${REPO}@${BRANCH}..."
+write_status "downloading" "Downloading update from ${REPO}@${BRANCH}..." "" 30
 
 cd "${APP_DIR}"
 
@@ -109,14 +111,24 @@ fi
 printf '%s\n' "${NEW_COMMIT}" > "${COMMIT_FILE}.tmp.$$"
 chmod 666 "${COMMIT_FILE}.tmp.$$"
 mv -f "${COMMIT_FILE}.tmp.$$" "${COMMIT_FILE}"
-write_status "rebuilding" "Rebuilding Docker container (${NEW_COMMIT:0:7})..." "${NEW_COMMIT}"
+write_status "installing" "Installing & building Docker image (${NEW_COMMIT:0:7})..." "${NEW_COMMIT}" 60
 
-if ! docker compose up -d --build >/tmp/camvault_build_err.$$ 2>&1; then
+if ! docker compose build >/tmp/camvault_build_err.$$ 2>&1; then
   ERR="$(tail -c 260 /tmp/camvault_build_err.$$ | tr '\n' ' ')"
   rm -f /tmp/camvault_build_err.$$
-  write_status "error" "docker compose build failed: ${ERR}" "${NEW_COMMIT}"
+  write_status "error" "docker compose build failed: ${ERR}" "${NEW_COMMIT}" 0
   exit 1
 fi
 rm -f /tmp/camvault_build_err.$$
 
-write_status "done" "Successfully updated to ${NEW_COMMIT:0:7}!" "${NEW_COMMIT}"
+write_status "restarting" "Restarting CamVault container (${NEW_COMMIT:0:7})..." "${NEW_COMMIT}" 88
+
+if ! docker compose up -d >/tmp/camvault_up_err.$$ 2>&1; then
+  ERR="$(tail -c 260 /tmp/camvault_up_err.$$ | tr '\n' ' ')"
+  rm -f /tmp/camvault_up_err.$$
+  write_status "error" "docker compose up failed: ${ERR}" "${NEW_COMMIT}" 0
+  exit 1
+fi
+rm -f /tmp/camvault_up_err.$$
+
+write_status "done" "Successfully updated to ${NEW_COMMIT:0:7}!" "${NEW_COMMIT}" 100
