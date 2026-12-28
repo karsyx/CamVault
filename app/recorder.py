@@ -18,7 +18,8 @@ from app.db import DATA_DIR, add_log, get_conn
 DOWNLOADS_DIR = Path(os.environ.get("DOWNLOADS_DIR", "/downloads"))
 THUMBS_DIR = DATA_DIR / "thumbs"
 COOKIES_PATH = DATA_DIR / "cookies.txt"
-POLL_INTERVAL_SECONDS = int(os.environ.get("POLL_INTERVAL_SECONDS", "30"))
+POLL_INTERVAL_SECONDS = int(os.environ.get("POLL_INTERVAL_SECONDS", "120"))
+POLL_CHANNEL_DELAY_SECONDS = float(os.environ.get("POLL_CHANNEL_DELAY_SECONDS", "2.0"))
 MAX_CONCURRENT_RECORDINGS = int(os.environ.get("MAX_CONCURRENT_RECORDINGS", "0"))
 MIN_FREE_DISK_PERCENT = float(os.environ.get("MIN_FREE_DISK_PERCENT", "5.0"))
 DEFAULT_MIN_FREE_GB = float(os.environ.get("MIN_FREE_DISK_GB", "10.0"))
@@ -221,18 +222,25 @@ class RecorderManager:
                 "SELECT id, username, favorite, max_height FROM channels ORDER BY favorite DESC, id ASC"
             ).fetchall()
 
-        async def _check_one(row) -> None:
+        consecutive_403 = 0
+        for idx, row in enumerate(rows):
+            if self._stop_event.is_set():
+                break
             cid = row["id"]
             if cid in self.active_jobs:
-                return
+                continue
             is_fav = bool(row["favorite"])
             should_auto_record = is_fav and (cid not in self.manual_stopped) and not low_disk and not paused
             if should_auto_record and MAX_CONCURRENT_RECORDINGS > 0 and len(self.active_jobs) >= MAX_CONCURRENT_RECORDINGS:
                 should_auto_record = False
-            async with self._probe_sem:
-                status = await self.check_and_maybe_record(
-                    cid, row["username"], row["max_height"], start_recording=should_auto_record
-                )
+            try:
+                async with self._probe_sem:
+                    status = await self.check_and_maybe_record(
+                        cid, row["username"], row["max_height"], start_recording=should_auto_record
+                    )
+            except Exception:
+                status = "offline"
+
             if status in ("offline", "private"):
                 self.manual_stopped.discard(cid)
             if is_fav and low_disk and status == "online":
@@ -242,8 +250,24 @@ class RecorderManager:
                         ("Insufficient disk space.", cid),
                     )
 
-        if rows:
-            await asyncio.gather(*(_check_one(r) for r in rows), return_exceptions=True)
+            # Backoff early if Cloudflare returns consecutive 403s
+            with get_conn() as conn:
+                err_row = conn.execute("SELECT last_error FROM channels WHERE id=?", (cid,)).fetchone()
+                last_err = (err_row["last_error"] if err_row else "") or ""
+            if "HTTP 403" in last_err:
+                consecutive_403 += 1
+                if consecutive_403 >= 3:
+                    add_log("WARN", "Consecutive HTTP 403 responses detected — pausing remaining checks until next cycle.")
+                    break
+            else:
+                consecutive_403 = 0
+
+            if idx < len(rows) - 1 and POLL_CHANNEL_DELAY_SECONDS > 0:
+                try:
+                    await asyncio.wait_for(self._stop_event.wait(), timeout=POLL_CHANNEL_DELAY_SECONDS)
+                    break
+                except asyncio.TimeoutError:
+                    pass
 
     async def probe_chaturbate(
         self, username: str, max_height: int = 0, resolve_streams: bool = False
